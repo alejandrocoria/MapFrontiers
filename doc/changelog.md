@@ -1,5 +1,6 @@
 **Beta 14:**
 * Added: Animated markers for vertices and Path points while editing frontiers on the fullscreen map.
+* Added: A RealisticNode sponsor banner with a referral link in the Credits tab of the mod settings.
 * Fixed: Deleting a vertex or Path point from the fullscreen map's context menu could move a neighboring point to the cursor.
 
 **Beta 13:**
