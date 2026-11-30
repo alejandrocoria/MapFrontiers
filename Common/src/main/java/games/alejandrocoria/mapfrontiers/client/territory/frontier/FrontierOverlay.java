@@ -1225,15 +1225,7 @@ public class FrontierOverlay extends FrontierData {
         }
 
         super.removeVertex(selectedPointIndex);
-        if (vertices.isEmpty()) {
-            selectedPointIndex = -1;
-        } else if (selectedPointIndex > 0) {
-            --selectedPointIndex;
-        } else {
-            selectedPointIndex = vertices.size() - 1;
-        }
-
-        MapFrontiersClient.updateSelectedFrontierMarker(personal, getDimension(), this);
+        clearSelectedEditablePoint();
 
         hashDirty = true;
         invalidateFromGeometry();
@@ -1246,15 +1238,7 @@ public class FrontierOverlay extends FrontierData {
         }
 
         super.removePoint(selectedPointIndex);
-        if (points.isEmpty()) {
-            selectedPointIndex = -1;
-        } else if (selectedPointIndex > 0) {
-            --selectedPointIndex;
-        } else {
-            selectedPointIndex = 0;
-        }
-
-        MapFrontiersClient.updateSelectedFrontierMarker(personal, getDimension(), this);
+        clearSelectedEditablePoint();
 
         hashDirty = true;
         invalidateFromGeometry();
