@@ -28,7 +28,7 @@ public class SelectedEditablePointMarker {
             "textures/markers/selected/7.png",
             "textures/markers/selected/8.png"};
     private static final float FRAME_TICKS = 0.25f;
-    private static final int DISPLAY_ORDER = 101;
+    private static final int DISPLAY_ORDER = 103; // Above the other editable point markers.
 
     private final IClientAPI jmAPI;
     private final MapImage[] frameImages;

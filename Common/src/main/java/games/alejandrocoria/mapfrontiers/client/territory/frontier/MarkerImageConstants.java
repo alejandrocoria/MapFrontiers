@@ -13,7 +13,10 @@ public final class MarkerImageConstants {
     }
 
     public static void applyMapDisplaySize(MapImage marker) {
-        int displaySize = getMapDisplaySize();
+        applyDisplaySize(marker, getMapDisplaySize());
+    }
+
+    static void applyDisplaySize(MapImage marker, int displaySize) {
         marker.setDisplayWidth(displaySize);
         marker.setDisplayHeight(displaySize);
         marker.setAnchorX(displaySize / 2.0).setAnchorY(displaySize / 2.0);
