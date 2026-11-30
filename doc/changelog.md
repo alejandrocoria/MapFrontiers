@@ -1,5 +1,6 @@
 **Beta 14:**
 * Added: Animated markers for vertices and Path points while editing frontiers on the fullscreen map.
+* Fixed: Deleting a vertex or Path point from the fullscreen map's context menu could move a neighboring point to the cursor.
 
 **Beta 13:**
 * API - Added: Incremental Path, Vertex, and Chunk geometry editing operations to frontier mutations, allowing small edits without replacing the full shape.
