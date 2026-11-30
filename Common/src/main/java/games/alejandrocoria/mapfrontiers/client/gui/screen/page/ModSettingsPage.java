@@ -1,5 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.gui.screen.page;
 
+import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.client.MapFrontiersClient;
 import games.alejandrocoria.mapfrontiers.client.config.ClientConfig;
 import games.alejandrocoria.mapfrontiers.client.config.FrontierDisplayVisibility;
@@ -8,6 +9,7 @@ import games.alejandrocoria.mapfrontiers.client.gui.ColorConstants;
 import games.alejandrocoria.mapfrontiers.client.gui.LayoutConstants;
 import games.alejandrocoria.mapfrontiers.client.gui.component.StringWidget;
 import games.alejandrocoria.mapfrontiers.client.gui.component.TabbedBox;
+import games.alejandrocoria.mapfrontiers.client.gui.component.button.BannerLinkButton;
 import games.alejandrocoria.mapfrontiers.client.gui.component.button.IconButton;
 import games.alejandrocoria.mapfrontiers.client.gui.component.button.LinkButton;
 import games.alejandrocoria.mapfrontiers.client.gui.component.button.OptionButton;
@@ -66,6 +68,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -95,6 +98,10 @@ public class ModSettingsPage extends PageScreen {
     private static final String MODRINTH_URL = "https://modrinth.com/mod/mapfrontiers";
     private static final Component PATREON_LINK_LABEL = Component.literal("patreon.com/alejandrocoria");
     private static final String PATREON_URL = "https://patreon.com/alejandrocoria";
+    private static final Component SPONSOR_REFERRAL_LABEL = Component.translatable("mapfrontiers.credits_sponsor_referral");
+    private static final String REALISTICNODE_URL = "https://realisticnode.com/mapfrontiers";
+    private static final ResourceLocation REALISTICNODE_BANNER = new ResourceLocation(MapFrontiers.MODID,
+            "textures/gui/credits/realisticnode_banner.png");
     private static final Component CREDITS_TRANSLATION_LABEL = Component.translatable("mapfrontiers.credits_translation");
     private static final Component VERSION_LABEL = Component.literal(Services.PLATFORM.getModVersion());
     private static final String KEY_HINT_KEY = "mapfrontiers.key.open_settings.hint";
@@ -148,6 +155,7 @@ public class ModSettingsPage extends PageScreen {
     private Component settingsReloadNotice = SETTINGS_RELOADED_LABEL;
     private int settingsReloadNoticeTicks;
     private TabbedBox tabbedBox;
+    private BannerLinkButton sponsorBanner;
     private SimpleButton buttonFrontierAppearance;
     private SimpleButton buttonCollectionAppearance;
     private SimpleButton buttonConfirmationDialogs;
@@ -283,6 +291,11 @@ public class ModSettingsPage extends PageScreen {
 
         creditsLayout.addChild(new StringWidget(PATREON_LABEL, font).setColor(ColorConstants.TEXT_MEDIUM));
         creditsLayout.addChild(createExternalLinkButton(PATREON_LINK_LABEL, PATREON_URL));
+        creditsLayout.addChild(SpacerElement.height(16));
+
+        creditsLayout.addChild(new StringWidget(SPONSOR_REFERRAL_LABEL, font).setColor(ColorConstants.TEXT_MEDIUM));
+        sponsorBanner = creditsLayout.addChild(new BannerLinkButton(REALISTICNODE_BANNER, 800, 133,
+                Component.literal("RealisticNode"), button -> openExternalLink(REALISTICNODE_URL)));
     }
 
     private void buildGeneralTab() {
@@ -697,6 +710,7 @@ public class ModSettingsPage extends PageScreen {
 
     @Override
     protected void resetContentToMinimumSize() {
+        sponsorBanner.setScaleFactor(1.f);
         tabbedBox.setSizeToContent();
         groups.setViewportHeight(ScrollBox.rowsToHeight(GROUPS_MIN_ROWS, GROUPS_ELEMENT_HEIGHT));
         users.setViewportHeight(ScrollBox.rowsToHeight(USERS_MIN_ROWS, USERS_ELEMENT_HEIGHT));
@@ -705,6 +719,7 @@ public class ModSettingsPage extends PageScreen {
 
     @Override
     protected void resizeContentToAvailableSpace() {
+        sponsorBanner.setScaleFactor(scaleFactor);
         tabbedBox.setSize(availableWidth(LayoutConstants.PAGE_MARGIN * 2), availableHeight(LayoutConstants.PAGE_MARGIN * 2));
         groups.setViewportHeight(Math.max(ScrollBox.rowsToHeight(GROUPS_MIN_ROWS, GROUPS_ELEMENT_HEIGHT),
                 availableHeight(GROUPS_VERTICAL_MARGIN)));
