@@ -1,3 +1,6 @@
+**Beta 14:**
+* Added: Animated markers for vertices and Path points while editing frontiers on the fullscreen map.
+
 **Beta 13:**
 * API - Added: Incremental Path, Vertex, and Chunk geometry editing operations to frontier mutations, allowing small edits without replacing the full shape.
 * API - Added: Immediate client-local creation, update, and deletion guarantees for temporary personal frontiers and collections, independent of server support.
