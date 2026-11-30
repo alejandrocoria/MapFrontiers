@@ -4,6 +4,7 @@ import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.client.MapFrontiersClient;
 import games.alejandrocoria.mapfrontiers.client.event.ClientGlobalEvents;
 import games.alejandrocoria.mapfrontiers.client.plugin.MapFrontiersPlugin;
+import games.alejandrocoria.mapfrontiers.client.territory.overlay.OverlayPublishers;
 import games.alejandrocoria.mapfrontiers.common.identity.PlayerId;
 import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierChange;
 import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierChangeApplicationResult;
@@ -48,6 +49,8 @@ public class FrontiersOverlayManager {
     private final HashMap<UUID, ResourceKey<Level>> oversizedFrontierDimensionsById;
     private final LinkedHashSet<FrontierOverlay> dirtyFrontiers;
     private final SelectedEditablePointMarker selectedEditablePointMarker;
+    private @Nullable FrontierOverlay editingFrontier;
+    private @Nullable EditablePointMarkers editablePointMarkers;
 
     public FrontiersOverlayManager(IClientAPI jmAPI) {
         this.jmAPI = jmAPI;
@@ -64,10 +67,20 @@ public class FrontiersOverlayManager {
         dirtyFrontiers = new LinkedHashSet<>();
         selectedEditablePointMarker = new SelectedEditablePointMarker(jmAPI);
 
-        ClientGlobalEvents.subscribeClientTickEvent(this, client -> selectedEditablePointMarker.tick(
-                client.getDeltaTracker().getGameTimeDeltaTicks(), MapFrontiersPlugin.isEditing()));
+        ClientGlobalEvents.subscribeClientTickEvent(this, client -> {
+            boolean editing = MapFrontiersPlugin.isEditing();
+            selectedEditablePointMarker.tick(client.getDeltaTracker().getGameTimeDeltaTicks(), editing);
+            if (!editing) {
+                clearEditablePointMarkers();
+            } else if (editablePointMarkers != null) {
+                editablePointMarkers.tick();
+            }
+        });
         ClientGlobalEvents.subscribeUpdatedConfigEvent(this, () -> {
             selectedEditablePointMarker.configUpdated();
+            if (editablePointMarkers != null) {
+                editablePointMarkers.setDisplaySize(MarkerImageConstants.getMapDisplaySize());
+            }
             rebuildAllOverlaysNow();
         });
     }
@@ -108,6 +121,9 @@ public class FrontiersOverlayManager {
         }
 
         unregisterFrontier(frontier);
+        if (frontier == editingFrontier) {
+            clearEditablePointMarkers();
+        }
         deleteFrontierOverlay(frontier);
         MapFrontiersClient.markFrontierActivationDirty();
 
@@ -161,6 +177,7 @@ public class FrontiersOverlayManager {
     }
 
     public void clearFrontiers() {
+        clearEditablePointMarkers();
         try {
             for (List<FrontierOverlay> frontiers : dimensionsFrontiers.values()) {
                 for (FrontierOverlay frontier : frontiers) {
@@ -311,6 +328,29 @@ public class FrontiersOverlayManager {
     public void updateSelectedMarker(ResourceKey<Level> dimension, @Nullable FrontierOverlay frontier) {
         BlockPos pos = frontier != null ? frontier.getSelectedEditablePoint() : null;
         selectedEditablePointMarker.update(dimension, pos);
+
+        // The editor refreshes the selected marker on entry, on point edits, and on exit.
+        if (frontier != null && frontier.isInInteractiveEdit() && frontier.getShape() != FrontierShape.Chunk
+                && frontiersById.get(frontier.getId()) == frontier) {
+            if (editablePointMarkers == null || frontier != editingFrontier) {
+                clearEditablePointMarkers();
+                editablePointMarkers = new EditablePointMarkers(OverlayPublishers.create(jmAPI), dimension,
+                        MarkerImageConstants.getMapDisplaySize());
+                editingFrontier = frontier;
+            }
+            List<BlockPos> points = frontier.getShape() == FrontierShape.Vertex ? frontier.getVertices() : frontier.getPoints();
+            editablePointMarkers.reconcile(points, frontier.getSelectedEditablePointIndex());
+        } else if (frontier == editingFrontier) {
+            clearEditablePointMarkers();
+        }
+    }
+
+    private void clearEditablePointMarkers() {
+        if (editablePointMarkers != null) {
+            editablePointMarkers.clear();
+            editablePointMarkers = null;
+            editingFrontier = null;
+        }
     }
 
     private void clearSelectedEditablePointMarker() {

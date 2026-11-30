@@ -502,6 +502,10 @@ public class FrontierOverlay extends FrontierData {
         editingActivationSuppressed = true;
     }
 
+    boolean isInInteractiveEdit() {
+        return editingActivationSuppressed;
+    }
+
     public void endInteractiveEdit() {
         editingActivationSuppressed = false;
         if (pendingActivationDirty) {
