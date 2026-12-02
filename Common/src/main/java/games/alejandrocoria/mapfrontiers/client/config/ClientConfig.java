@@ -76,6 +76,9 @@ public final class ClientConfig {
     public static final IntConfigEntry SNAP_DISTANCE = register(intEntry(8, 0, 16, "frontier", "editing", "snapDistance")
             .comment("Distance at which vertices snap to nearby vertices.")
             .translation(translation("frontier", "editing", "snapDistance")));
+    public static final BooleanConfigEntry SHOW_EDIT_POINT_MARKERS = register(boolEntry(true, "frontier", "editing", "showEditPointMarkers")
+            .comment("Show pulsing markers on unselected vertices and Path points while editing a frontier.")
+            .translation(translation("frontier", "editing", "showEditPointMarkers")));
 
     public static final BooleanConfigEntry HIDE_NAMES_THAT_DONT_FIT = register(boolEntry(false, "frontier", "appearance", "hideNamesThatDontFit")
             .comment("Hide frontier names when they do not fit at the current zoom level.")

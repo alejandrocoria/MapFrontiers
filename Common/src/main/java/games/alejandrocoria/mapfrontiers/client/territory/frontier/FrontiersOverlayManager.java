@@ -2,6 +2,7 @@ package games.alejandrocoria.mapfrontiers.client.territory.frontier;
 
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.client.MapFrontiersClient;
+import games.alejandrocoria.mapfrontiers.client.config.ClientConfig;
 import games.alejandrocoria.mapfrontiers.client.event.ClientGlobalEvents;
 import games.alejandrocoria.mapfrontiers.client.plugin.MapFrontiersPlugin;
 import games.alejandrocoria.mapfrontiers.client.territory.overlay.OverlayPublishers;
@@ -331,6 +332,7 @@ public class FrontiersOverlayManager {
 
         // The editor refreshes the selected marker on entry, on point edits, and on exit.
         if (frontier != null && frontier.isInInteractiveEdit() && frontier.getShape() != FrontierShape.Chunk
+                && ClientConfig.SHOW_EDIT_POINT_MARKERS.get()
                 && frontiersById.get(frontier.getId()) == frontier) {
             if (editablePointMarkers == null || frontier != editingFrontier) {
                 clearEditablePointMarkers();
