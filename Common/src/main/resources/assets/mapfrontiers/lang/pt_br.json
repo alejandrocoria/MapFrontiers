@@ -258,6 +258,8 @@
 
   "mapfrontiers.config.frontier.editing.snapDistance": "Distância de ajuste",
   "mapfrontiers.config.frontier.editing.snapDistance.tooltip": "Distância na qual os vértices são anexados aos vértices próximos.",
+  "mapfrontiers.config.frontier.editing.showEditPointMarkers": "Mostrar marcadores de pontos durante a edição",
+  "mapfrontiers.config.frontier.editing.showEditPointMarkers.tooltip": "Mostra marcadores pulsantes nos vértices e pontos de caminho não selecionados ao editar uma fronteira.",
 
   "mapfrontiers.config.frontier.appearance.hideNamesThatDontFit": "Ocultar nomes que não se encaixam",
   "mapfrontiers.config.frontier.appearance.hideNamesThatDontFit.tooltip": "Oculta o nome se for mais largo que a fronteira no nível de zoom em que está sendo visualizado.",

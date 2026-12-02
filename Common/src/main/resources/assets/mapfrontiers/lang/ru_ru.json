@@ -258,6 +258,8 @@
 
   "mapfrontiers.config.frontier.editing.snapDistance": "Расстояние привязки",
   "mapfrontiers.config.frontier.editing.snapDistance.tooltip": "Расстояние, на котором вершины привязываются к ближайшим вершинам.",
+  "mapfrontiers.config.frontier.editing.showEditPointMarkers": "Показывать маркеры точек при редактировании",
+  "mapfrontiers.config.frontier.editing.showEditPointMarkers.tooltip": "Показывает пульсирующие маркеры на невыбранных вершинах и точках пути при редактировании границы.",
 
   "mapfrontiers.config.frontier.appearance.hideNamesThatDontFit": "Скрывать имена, которые не помещаются",
   "mapfrontiers.config.frontier.appearance.hideNamesThatDontFit.tooltip": "Скрывать имена границ, если они не помещаются при текущем уровне масштабирования.",

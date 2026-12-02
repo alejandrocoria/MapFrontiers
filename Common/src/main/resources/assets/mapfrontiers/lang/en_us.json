@@ -260,6 +260,8 @@
 
   "mapfrontiers.config.frontier.editing.snapDistance": "Snap distance",
   "mapfrontiers.config.frontier.editing.snapDistance.tooltip": "Distance at which vertices snap to nearby vertices.",
+  "mapfrontiers.config.frontier.editing.showEditPointMarkers": "Show edit point markers",
+  "mapfrontiers.config.frontier.editing.showEditPointMarkers.tooltip": "Show pulsing markers on unselected vertices and Path points while editing a frontier.",
 
   "mapfrontiers.config.frontier.appearance.hideNamesThatDontFit": "Hide names that don't fit",
   "mapfrontiers.config.frontier.appearance.hideNamesThatDontFit.tooltip": "Hide frontier names when they do not fit at the current zoom level.",
