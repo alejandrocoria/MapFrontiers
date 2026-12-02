@@ -37,6 +37,7 @@ public class FrontierBehaviorDialog extends PanelDialog {
     private OptionButton buttonTitleAnnouncementAboveHotbar;
     private OptionButton buttonAnnounceUnnamedFrontiers;
     private TextBoxInt textSnapDistance;
+    private OptionButton buttonShowEditPointMarkers;
     private TextBoxInt textPathProximityEnterDistance;
     private TextBoxInt textPathProximityExitDistance;
     private DefaultValueBinding<Integer> titleAnnouncementDurationBinding;
@@ -44,6 +45,7 @@ public class FrontierBehaviorDialog extends PanelDialog {
     private DefaultValueBinding<Boolean> titleAnnouncementAboveHotbarBinding;
     private DefaultValueBinding<Boolean> announceUnnamedFrontiersBinding;
     private DefaultValueBinding<Integer> snapDistanceBinding;
+    private DefaultValueBinding<Boolean> showEditPointMarkersBinding;
     private DefaultValueBinding<Integer> pathProximityEnterDistanceBinding;
     private DefaultValueBinding<Integer> pathProximityExitDistanceBinding;
     private int titleAnnouncementDuration;
@@ -51,6 +53,7 @@ public class FrontierBehaviorDialog extends PanelDialog {
     private boolean titleAnnouncementAboveHotbar;
     private boolean announceUnnamedFrontiers;
     private int snapDistance;
+    private boolean showEditPointMarkers;
     private int pathProximityEnterDistance;
     private int pathProximityExitDistance;
     private SimpleButton saveButton;
@@ -95,6 +98,11 @@ public class FrontierBehaviorDialog extends PanelDialog {
         textSnapDistance = createIntConfigTextBox(ClientConfig.SNAP_DISTANCE, 2, this::setSnapDistance);
         snapDistanceBinding = createConfigBinding(ClientConfig.SNAP_DISTANCE, () -> snapDistance, this::setSnapDistance, this::syncSnapDistanceWidgets);
         row = addIntSettingRow(settingsGrid, row, ClientConfig.SNAP_DISTANCE, textSnapDistance, snapDistanceBinding.button());
+        buttonShowEditPointMarkers = createOnOffOptionButton(showEditPointMarkers, this::setShowEditPointMarkers);
+        showEditPointMarkersBinding = createConfigBinding(ClientConfig.SHOW_EDIT_POINT_MARKERS, () -> showEditPointMarkers,
+                this::setShowEditPointMarkers, this::syncShowEditPointMarkersWidgets);
+        row = addOptionSettingRow(settingsGrid, row, ClientConfig.SHOW_EDIT_POINT_MARKERS,
+                buttonShowEditPointMarkers, showEditPointMarkersBinding.button());
 
         row = addSectionSpacing(settingsGrid, row);
 
@@ -120,6 +128,7 @@ public class FrontierBehaviorDialog extends PanelDialog {
         titleAnnouncementAboveHotbar = ClientConfig.TITLE_ANNOUNCEMENT_ABOVE_HOTBAR.get();
         announceUnnamedFrontiers = ClientConfig.ANNOUNCE_UNNAMED_FRONTIERS.get();
         snapDistance = ClientConfig.SNAP_DISTANCE.get();
+        showEditPointMarkers = ClientConfig.SHOW_EDIT_POINT_MARKERS.get();
         pathProximityEnterDistance = ClientConfig.PATH_PROXIMITY_ENTER_DISTANCE.get();
         pathProximityExitDistance = ClientConfig.PATH_PROXIMITY_EXIT_DISTANCE.get();
     }
@@ -218,6 +227,14 @@ public class FrontierBehaviorDialog extends PanelDialog {
         refreshSaveButton();
     }
 
+    private void setShowEditPointMarkers(boolean value) {
+        showEditPointMarkers = value;
+        if (showEditPointMarkersBinding != null) {
+            showEditPointMarkersBinding.refresh();
+        }
+        refreshSaveButton();
+    }
+
     private void setPathProximityEnterDistance(int value) {
         pathProximityEnterDistance = value;
         refreshPathProximityBindings();
@@ -258,6 +275,10 @@ public class FrontierBehaviorDialog extends PanelDialog {
         syncTextBoxValue(textSnapDistance, snapDistance);
     }
 
+    private void syncShowEditPointMarkersWidgets() {
+        syncOnOffButtonSelection(buttonShowEditPointMarkers, showEditPointMarkers);
+    }
+
     private void syncPathProximityEnterDistanceWidgets() {
         syncTextBoxValue(textPathProximityEnterDistance, pathProximityEnterDistance);
         refreshPathProximityBindings();
@@ -296,6 +317,7 @@ public class FrontierBehaviorDialog extends PanelDialog {
         ClientConfig.TITLE_ANNOUNCEMENT_ABOVE_HOTBAR.set(titleAnnouncementAboveHotbar);
         ClientConfig.ANNOUNCE_UNNAMED_FRONTIERS.set(announceUnnamedFrontiers);
         ClientConfig.SNAP_DISTANCE.set(snapDistance);
+        ClientConfig.SHOW_EDIT_POINT_MARKERS.set(showEditPointMarkers);
         ClientConfig.PATH_PROXIMITY_ENTER_DISTANCE.set(pathProximityEnterDistance);
         ClientConfig.PATH_PROXIMITY_EXIT_DISTANCE.set(pathProximityExitDistance);
 
@@ -323,7 +345,7 @@ public class FrontierBehaviorDialog extends PanelDialog {
 
     private BehaviorSnapshot getPersistedSnapshot() {
         return new BehaviorSnapshot(titleAnnouncementDuration, titleAnnouncementTimeout, titleAnnouncementAboveHotbar,
-                announceUnnamedFrontiers, snapDistance, pathProximityEnterDistance,
+                announceUnnamedFrontiers, snapDistance, showEditPointMarkers, pathProximityEnterDistance,
                 Math.max(pathProximityEnterDistance, pathProximityExitDistance));
     }
 
@@ -332,6 +354,7 @@ public class FrontierBehaviorDialog extends PanelDialog {
                                     boolean titleAnnouncementAboveHotbar,
                                     boolean announceUnnamedFrontiers,
                                     int snapDistance,
+                                    boolean showEditPointMarkers,
                                     int pathProximityEnterDistance,
                                     int pathProximityExitDistance) {
         private static BehaviorSnapshot captureFromConfig() {
@@ -341,6 +364,7 @@ public class FrontierBehaviorDialog extends PanelDialog {
                     ClientConfig.TITLE_ANNOUNCEMENT_ABOVE_HOTBAR.get(),
                     ClientConfig.ANNOUNCE_UNNAMED_FRONTIERS.get(),
                     ClientConfig.SNAP_DISTANCE.get(),
+                    ClientConfig.SHOW_EDIT_POINT_MARKERS.get(),
                     ClientConfig.PATH_PROXIMITY_ENTER_DISTANCE.get(),
                     ClientConfig.PATH_PROXIMITY_EXIT_DISTANCE.get()
             );

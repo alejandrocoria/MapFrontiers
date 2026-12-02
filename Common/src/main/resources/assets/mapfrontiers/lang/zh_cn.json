@@ -258,6 +258,8 @@
 
   "mapfrontiers.config.frontier.editing.snapDistance": "吸附距离",
   "mapfrontiers.config.frontier.editing.snapDistance.tooltip": "编辑领地时，顶点会在该距离内自动吸附到附近的顶点。",
+  "mapfrontiers.config.frontier.editing.showEditPointMarkers": "显示编辑点标记",
+  "mapfrontiers.config.frontier.editing.showEditPointMarkers.tooltip": "编辑领地时，在未选中的顶点和路径点上显示脉冲标记。",
 
   "mapfrontiers.config.frontier.appearance.hideNamesThatDontFit": "隐藏无法完整显示的名称",
   "mapfrontiers.config.frontier.appearance.hideNamesThatDontFit.tooltip": "当前缩放级别下无法完整显示时，隐藏领地名称。",
