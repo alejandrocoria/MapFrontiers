@@ -776,8 +776,8 @@ public class ModSettingsPage extends PageScreen {
     }
 
     @Override
-    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        tabbedBox.renderBackground(graphics, mouseX, mouseY, partialTicks);
+    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics) {
+        tabbedBox.renderBackground(graphics);
 
         if (settingsReloadNoticeTicks == 0 && (tabSelected == Tab.Credits || tabSelected == Tab.General)) {
             int y = tabbedBox.getY() + tabbedBox.getHeight() - 19;
@@ -793,7 +793,7 @@ public class ModSettingsPage extends PageScreen {
     }
 
     @Override
-    protected void renderScaledScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderScaledScreen(GuiGraphicsExtractor graphics) {
         if (settingsReloadNoticeTicks > 0) {
             int y = tabbedBox.getY() + tabbedBox.getHeight() - 19;
             graphics.centeredText(font, settingsReloadNotice.copy().withStyle(ColorConstants.WARNING),

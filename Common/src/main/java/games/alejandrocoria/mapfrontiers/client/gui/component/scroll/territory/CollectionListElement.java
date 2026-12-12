@@ -13,12 +13,12 @@ import games.alejandrocoria.mapfrontiers.common.territory.collection.CollectionD
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -258,7 +258,7 @@ public class CollectionListElement extends TerritoryListRowElement implements Sc
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks,
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics,
                                             boolean selected, boolean focused) {
         int selectionRightBound = getSelectionRightBound();
         if (isHovered) {
@@ -270,11 +270,11 @@ public class CollectionListElement extends TerritoryListRowElement implements Sc
         graphics.fill(x, y + 2, x + 2, y + height, color);
         graphics.fill(x + width - 2, y + 2, x + width, y + height, color);
 
-        collapseToggleButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        renderTexts(graphics, mouseX, mouseY, partialTicks, selected);
+        collapseToggleButton.extractRenderState(graphics);
+        renderTexts(graphics, selected);
         renderMarkedCount(graphics);
-        renderActionButtons(graphics, mouseX, mouseY, partialTicks, focused);
-        renderCheckBox(graphics, mouseX, mouseY, partialTicks, focused);
+        renderActionButtons(graphics, focused);
+        renderCheckBox(graphics, focused);
     }
 
     @Override
@@ -288,7 +288,7 @@ public class CollectionListElement extends TerritoryListRowElement implements Sc
         graphics.outline(left, top, width - 4, height - 2, ColorConstants.COLLECTION_LIST_ROW_OUTLINE);
     }
 
-    private void renderTexts(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean selected) {
+    private void renderTexts(GuiGraphicsExtractor graphics, boolean selected) {
         int titleColor = ColorConstants.TEXT;
         if (virtualRow) {
             titleColor = ColorConstants.VIRTUAL_COLLECTION_COLOR;
@@ -304,16 +304,16 @@ public class CollectionListElement extends TerritoryListRowElement implements Sc
         String visibleTitle = ellipsize(title, titleMaxWidth);
 
         boolean titleTruncated = !visibleTitle.equals(title);
-        boolean showExpandedTitle = titleTruncated && isTitleAreaHovered(mouseX, mouseY, titleX, visibleTitle);
+        boolean showExpandedTitle = titleTruncated && isTitleAreaHovered(graphics.mouseX(), graphics.mouseY(), titleX, visibleTitle);
 
-        renderSourcePlugin(graphics, mouseX, mouseY, partialTicks);
+        renderSourcePlugin(graphics);
         graphics.text(font, counters, countersX, y + TITLE_Y, ColorConstants.TEXT_DIMENSION);
         drawTitle(graphics, titleX, titleColor, visibleTitle, showExpandedTitle);
     }
 
-    private void renderSourcePlugin(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    private void renderSourcePlugin(GuiGraphicsExtractor graphics) {
         if (sourcePluginWidget != null) {
-            sourcePluginWidget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            sourcePluginWidget.extractRenderState(graphics);
         }
     }
 
@@ -332,31 +332,31 @@ public class CollectionListElement extends TerritoryListRowElement implements Sc
         graphics.text(font, markedText, badgeLeft + MARKED_BADGE_TEXT_LEFT, y + TITLE_Y, ColorConstants.MARKED_BADGE_TEXT);
     }
 
-    private void renderActionButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean focused) {
+    private void renderActionButtons(GuiGraphicsExtractor graphics, boolean focused) {
         if (createButton != null) {
-            createButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            createButton.extractRenderState(graphics);
         }
         if (visibilityButton != null && (focused || isHovered || !isCollectionVisible())) {
             visibilityButton.setType(getVisibilityButtonType());
             visibilityButton.setTooltip(getVisibilityTooltip());
-            visibilityButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            visibilityButton.extractRenderState(graphics);
         }
         if (moveHereButton != null) {
-            moveHereButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            moveHereButton.extractRenderState(graphics);
         }
         if (deleteButton != null && (focused || isHovered)) {
-            deleteButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            deleteButton.extractRenderState(graphics);
         }
     }
 
-    private void renderCheckBox(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean focused) {
+    private void renderCheckBox(GuiGraphicsExtractor graphics, boolean focused) {
         if (!shouldRenderCheckBox(focused)) {
             return;
         }
 
-        checkBoxButton.visible = true;
+        checkBoxButton.setVisible(true);
         checkBoxButton.active = true;
-        checkBoxButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        checkBoxButton.extractRenderState(graphics);
     }
 
     private boolean shouldRenderCheckBox(boolean focused) {
@@ -497,7 +497,7 @@ public class CollectionListElement extends TerritoryListRowElement implements Sc
             int bgOpaqueRight = bgLeft + textWidth + 2;
             graphics.fill(bgLeft, y + TITLE_Y + TITLE_BG_TOP_OFFSET, bgOpaqueRight,
                     y + TITLE_Y + TITLE_BG_BOTTOM_OFFSET, ColorConstants.SCROLL_ELEMENT_SELECTED);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, NAME_FADE_TEXTURE, bgOpaqueRight, y + TITLE_Y + TITLE_BG_TOP_OFFSET, 0, 0,
+            graphics.blit(GuiPipeline.TEXTURED, NAME_FADE_TEXTURE, bgOpaqueRight, y + TITLE_Y + TITLE_BG_TOP_OFFSET, 0, 0,
                     TITLE_BG_FADE_WIDTH, TITLE_BG_BOTTOM_OFFSET - TITLE_BG_TOP_OFFSET, TITLE_BG_FADE_WIDTH,
                     TITLE_BG_BOTTOM_OFFSET - TITLE_BG_TOP_OFFSET, ColorConstants.SCROLL_ELEMENT_SELECTED);
         }

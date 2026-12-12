@@ -551,15 +551,15 @@ public class CollectionInfoPage extends PageScreen {
     }
 
     @Override
-    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderScaledBackgroundScreen(graphics, mouseX, mouseY, partialTicks);
+    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics) {
+        super.renderScaledBackgroundScreen(graphics);
         if (colorInputs != null) {
-            colorInputs.renderTabbedBoxBackground(graphics, mouseX, mouseY, partialTicks);
+            colorInputs.renderTabbedBoxBackground(graphics);
         }
     }
 
     @Override
-    protected void renderScaledScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderScaledScreen(GuiGraphicsExtractor graphics) {
         if (bannerRenderer.hasBanner()) {
             bannerRenderer.renderBanner(graphics, buttonBanner.getX() + buttonBanner.getWidth() / 2, sliderBannerRotation.getY() + 25, 3);
         }
@@ -673,14 +673,14 @@ public class CollectionInfoPage extends PageScreen {
         buttonPasteOptions.setTooltip(ClientConfig.PASTE_OPTIONS_VISIBLE.get() ? CLOSE_PASTE_TOOLTIP : OPEN_PASTE_TOOLTIP);
 
         boolean optionsVisible = canPaste && ClientConfig.PASTE_OPTIONS_VISIBLE.get();
-        labelPasteName.visible = optionsVisible;
-        buttonPasteName.visible = optionsVisible;
-        labelPasteColor.visible = optionsVisible;
-        buttonPasteColor.visible = optionsVisible;
-        labelPasteVisibility.visible = optionsVisible;
-        buttonPasteVisibility.visible = optionsVisible;
-        labelPasteBanner.visible = optionsVisible;
-        buttonPasteBanner.visible = optionsVisible;
+        labelPasteName.setVisible(optionsVisible);
+        buttonPasteName.setVisible(optionsVisible);
+        labelPasteColor.setVisible(optionsVisible);
+        buttonPasteColor.setVisible(optionsVisible);
+        labelPasteVisibility.setVisible(optionsVisible);
+        buttonPasteVisibility.setVisible(optionsVisible);
+        labelPasteBanner.setVisible(optionsVisible);
+        buttonPasteBanner.setVisible(optionsVisible);
     }
 
     private void refreshUndoRedoState(boolean editable) {
@@ -808,11 +808,11 @@ public class CollectionInfoPage extends PageScreen {
                 buttonBanner.setMessage(ASSIGN_BANNER_WARN_LABEL);
                 buttonBanner.setTooltip(ASSIGN_BANNER_WARN_TOOLTIP);
             }
-            sliderBannerRotation.visible = false;
+            sliderBannerRotation.setVisible(false);
         } else {
             buttonBanner.setMessage(REMOVE_BANNER_LABEL);
             buttonBanner.setTooltip(null);
-            sliderBannerRotation.visible = true;
+            sliderBannerRotation.setVisible(true);
         }
     }
 

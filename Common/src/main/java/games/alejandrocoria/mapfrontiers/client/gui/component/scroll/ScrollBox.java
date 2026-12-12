@@ -548,7 +548,7 @@ public class ScrollBox extends AbstractContainerWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int clipLeft = getX();
         int clipTop = getY();
         int clipRight = getX() + width - SCROLLBAR_AREA_WIDTH;
@@ -559,7 +559,7 @@ public class ScrollBox extends AbstractContainerWidget {
             try {
                 for (int i = 0; i < elements.size(); ++i) {
                     boolean isFocused = focused == i && isKeyboardFocused();
-                    elements.get(i).render(graphics, mouseX, mouseY, partialTicks, selected == i, isFocused,
+                    elements.get(i).render(graphics, selected == i, isFocused,
                             clipLeft, clipTop, clipRight, clipBottom);
                 }
             } finally {
@@ -568,10 +568,10 @@ public class ScrollBox extends AbstractContainerWidget {
         }
 
         if (scrollBarHeight > 0) {
-            scrollBarHovered = mouseX >= getX() + width - SCROLLBAR_WIDTH
-                            && mouseY >= getY()
-                            && mouseX < getX() + width
-                            && mouseY < getY() + height;
+            scrollBarHovered = graphics.mouseX() >= getX() + width - SCROLLBAR_WIDTH
+                            && graphics.mouseY() >= getY()
+                            && graphics.mouseX() < getX() + width
+                            && graphics.mouseY() < getY() + height;
 
             int barColor = ColorConstants.SCROLLBAR_NORMAL;
             if (scrollBarGrabbed) {
@@ -1242,9 +1242,6 @@ public class ScrollBox extends AbstractContainerWidget {
         }
 
         protected void render(GuiGraphicsExtractor graphics,
-                              int mouseX,
-                              int mouseY,
-                              float partialTicks,
                               boolean selected,
                               boolean focused,
                               int clipLeft,
@@ -1256,8 +1253,8 @@ public class ScrollBox extends AbstractContainerWidget {
                 int hoverTop = Math.max(y, clipTop);
                 int hoverRight = Math.min(x + width, clipRight);
                 int hoverBottom = Math.min(y + height, clipBottom);
-                isHovered = mouseX >= hoverLeft && mouseY >= hoverTop && mouseX < hoverRight && mouseY < hoverBottom;
-                extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks, selected, focused);
+                isHovered = graphics.mouseX() >= hoverLeft && graphics.mouseY() >= hoverTop && graphics.mouseX() < hoverRight && graphics.mouseY() < hoverBottom;
+                extractWidgetRenderState(graphics, selected, focused);
                 if (focused) {
                     drawFocusOutline(graphics);
                 }
@@ -1266,7 +1263,7 @@ public class ScrollBox extends AbstractContainerWidget {
             }
         }
 
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean selected, boolean focused) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, boolean selected, boolean focused) {
         }
 
         protected void drawFocusOutline(GuiGraphicsExtractor graphics) {

@@ -1,5 +1,6 @@
 package games.alejandrocoria.mapfrontiers.platform.services;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.CollectionOverlay;
 import games.alejandrocoria.mapfrontiers.client.territory.frontier.FrontierOverlay;
 import net.minecraft.client.Minecraft;
@@ -25,6 +26,7 @@ public interface IJourneyMapHelper {
     int minimapLabelForegroundColor();
     boolean minimapPropertiesChanged();
     List<String> getDimensionList();
+    void registerTexture(Identifier location, NativeImage image);
     void prepareMapTexture(Identifier texture);
     ICustomPreviewRenderer createCustomPreviewRenderer();
 

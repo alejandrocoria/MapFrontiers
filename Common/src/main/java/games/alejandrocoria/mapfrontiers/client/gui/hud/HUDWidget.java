@@ -174,8 +174,8 @@ public class HUDWidget extends AbstractWidgetNoNarration {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        hud.draw(graphics, partialTicks);
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        hud.draw(graphics);
         if (!grabbed) {
             positionHUD.x = hud.getPosX();
             positionHUD.y = hud.getPosY();

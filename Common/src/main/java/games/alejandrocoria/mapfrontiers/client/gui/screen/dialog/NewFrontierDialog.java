@@ -256,36 +256,36 @@ public class NewFrontierDialog extends PanelDialog {
 
     private void shapePresetUpdated() {
         if (ClientConfig.NEW_FRONTIER_SHAPE.get() == FrontierShape.Vertex) {
-            vertexShapePresetSelector.visible = true;
-            chunkShapePresetSelector.visible = false;
-            pathShapePresetSelector.visible = false;
+            vertexShapePresetSelector.setVisible(true);
+            chunkShapePresetSelector.setVisible(false);
+            pathShapePresetSelector.setVisible(false);
 
             int selected = vertexShapePresetSelector.getSelected();
             ClientConfig.NEW_FRONTIER_VERTEX_SHAPE.set(selected);
             setLabelCountMessage(VERTEX_COUNT_LABEL);
 
             if (selected == 11) {
-                labelCount.visible = true;
-                textCount.visible = true;
-                labelCountInfo.visible = false;
+                labelCount.setVisible(true);
+                textCount.setVisible(true);
+                labelCountInfo.setVisible(false);
             } else {
-                labelCount.visible = false;
-                textCount.visible = false;
-                labelCountInfo.visible = true;
+                labelCount.setVisible(false);
+                textCount.setVisible(false);
+                labelCountInfo.setVisible(true);
                 setLabelCountInfoMessage(VERTICES_KEY, vertexShapePresetSelector.getVertexCount());
             }
 
-            labelSizeInfo.visible = false;
+            labelSizeInfo.setVisible(false);
 
             if (selected == 0 || selected == 1) {
-                labelSize.visible = false;
-                textSize.visible = false;
+                labelSize.setVisible(false);
+                textSize.setVisible(false);
                 repositionElements();
                 return;
             }
 
-            labelSize.visible = true;
-            textSize.visible = true;
+            labelSize.setVisible(true);
+            textSize.setVisible(true);
 
             if (vertexShapePresetSelector.getShapeMeasure() == VertexShapePresetSelector.ShapeMeasure.Width) {
                 setLabelSizeMessage("mapfrontiers.shape_width");
@@ -295,29 +295,29 @@ public class NewFrontierDialog extends PanelDialog {
                 setSizeTextBoxValue(ClientConfig.NEW_FRONTIER_VERTEX_SHAPE_RADIUS);
             }
         } else if (ClientConfig.NEW_FRONTIER_SHAPE.get() == FrontierShape.Chunk) {
-            vertexShapePresetSelector.visible = false;
-            chunkShapePresetSelector.visible = true;
-            pathShapePresetSelector.visible = false;
+            vertexShapePresetSelector.setVisible(false);
+            chunkShapePresetSelector.setVisible(true);
+            pathShapePresetSelector.setVisible(false);
 
             int selected = chunkShapePresetSelector.getSelected();
             ClientConfig.NEW_FRONTIER_CHUNK_SHAPE.set(selected);
 
-            labelCount.visible = false;
-            textCount.visible = false;
-            labelCountInfo.visible = true;
+            labelCount.setVisible(false);
+            textCount.setVisible(false);
+            labelCountInfo.setVisible(true);
             setLabelCountInfoMessage(CHUNKS_KEY, chunkShapePresetSelector.getChunkCount());
 
-            labelSizeInfo.visible = selected == 7;
+            labelSizeInfo.setVisible(selected == 7);
 
             if (selected == 0 || selected == 1 || selected == 7) {
-                labelSize.visible = false;
-                textSize.visible = false;
+                labelSize.setVisible(false);
+                textSize.setVisible(false);
                 repositionElements();
                 return;
             }
 
-            labelSize.visible = true;
-            textSize.visible = true;
+            labelSize.setVisible(true);
+            textSize.setVisible(true);
 
             if (chunkShapePresetSelector.getShapeMeasure() == ChunkShapePresetSelector.ShapeMeasure.Width) {
                 setLabelSizeMessage("mapfrontiers.shape_width");
@@ -329,30 +329,30 @@ public class NewFrontierDialog extends PanelDialog {
                 chunkShapePresetSelector.setSize(ClientConfig.NEW_FRONTIER_CHUNK_SHAPE_LENGTH.get());
             }
         } else {
-            vertexShapePresetSelector.visible = false;
-            chunkShapePresetSelector.visible = false;
-            pathShapePresetSelector.visible = true;
+            vertexShapePresetSelector.setVisible(false);
+            chunkShapePresetSelector.setVisible(false);
+            pathShapePresetSelector.setVisible(true);
 
             int selected = pathShapePresetSelector.getSelected();
             ClientConfig.NEW_FRONTIER_PATH_SHAPE.set(selected);
             setLabelCountMessage(POINT_COUNT_LABEL);
 
-            labelCount.visible = false;
-            textCount.visible = false;
-            labelCountInfo.visible = true;
+            labelCount.setVisible(false);
+            textCount.setVisible(false);
+            labelCountInfo.setVisible(true);
             setLabelCountInfoMessage(POINTS_KEY, pathShapePresetSelector.getPointCount());
 
-            labelSizeInfo.visible = false;
+            labelSizeInfo.setVisible(false);
 
             if (pathShapePresetSelector.getShapeMeasure() == PathShapePresetSelector.ShapeMeasure.None) {
-                labelSize.visible = false;
-                textSize.visible = false;
+                labelSize.setVisible(false);
+                textSize.setVisible(false);
                 repositionElements();
                 return;
             }
 
-            labelSize.visible = true;
-            textSize.visible = true;
+            labelSize.setVisible(true);
+            textSize.setVisible(true);
             setLabelSizeMessage("mapfrontiers.shape_segment_length");
             setSizeTextBoxValue(ClientConfig.NEW_FRONTIER_PATH_SEGMENT_LENGTH);
         }

@@ -61,7 +61,7 @@ public class MapFrontiersClientNeoForge extends MapFrontiersClient {
 
     public static void onRenderGuiLayerPre(RenderGuiLayerEvent.Pre event) {
         if (EFFECTS.equals(event.getName())) {
-            ClientGlobalEvents.postHudRenderEvent(event.getGuiGraphics(), event.getPartialTick());
+            ClientGlobalEvents.postHudRenderEvent(event.getGuiGraphics());
         }
     }
 

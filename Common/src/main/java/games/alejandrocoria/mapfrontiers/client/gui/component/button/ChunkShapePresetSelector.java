@@ -1,7 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.gui.component.button;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.util.Mth;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.function.Consumer;
@@ -27,7 +26,7 @@ public class ChunkShapePresetSelector extends ShapePresetSelector {
     }
 
     public void setSize(int size) {
-        this.size = Mth.clamp(size, MIN_SIZE, MAX_SIZE);
+        this.size = Math.clamp(size, MIN_SIZE, MAX_SIZE);
     }
 
     public ShapeMeasure getShapeMeasure() {

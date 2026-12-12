@@ -69,7 +69,7 @@ public class TextBox extends EditBox {
     @Override
     public boolean charTyped(CharacterEvent event) {
         boolean res = false;
-        if (active && isHoveredOrFocused()) {
+        if (active && (isHovered() || isFocused())) {
             res = super.charTyped(event);
             if (res && valueChangedCallback != null) {
                 valueChangedCallback.accept(getValue());
@@ -87,7 +87,7 @@ public class TextBox extends EditBox {
     @Override
     public boolean keyPressed(KeyEvent event) {
         boolean res = false;
-        if (active && isHoveredOrFocused()) {
+        if (active && isHovered() || isFocused()) {
             res = super.keyPressed(event);
 
             if (event.input() == InputConstants.KEY_RETURN || event.input() == InputConstants.KEY_NUMPADENTER) {

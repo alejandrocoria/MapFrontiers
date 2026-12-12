@@ -104,7 +104,7 @@ public class SortToolbar extends LinearLayout {
 
 
         @Override
-        public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        public void extractContents(GuiGraphicsExtractor graphics) {
             if (isHoveredOrKeyboardFocused()) {
                 label.setColor(ColorConstants.SORT_TOOLBAR_TEXT_HIGHLIGHT);
                 iconButton.setFocused(true);
@@ -113,9 +113,9 @@ public class SortToolbar extends LinearLayout {
                 iconButton.setFocused(false);
             }
 
-            label.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            label.extractRenderState(graphics);
             if (selected) {
-                iconButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                iconButton.extractRenderState(graphics);
             }
         }
 

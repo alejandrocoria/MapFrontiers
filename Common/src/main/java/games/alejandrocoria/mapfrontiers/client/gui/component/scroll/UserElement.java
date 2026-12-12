@@ -52,7 +52,7 @@ public class UserElement extends ScrollBox.ScrollElement {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean selected, boolean focused) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, boolean selected, boolean focused) {
         int color = ColorConstants.TEXT;
         if (selected) {
             color = ColorConstants.TEXT_HIGHLIGHT;
@@ -63,7 +63,7 @@ public class UserElement extends ScrollBox.ScrollElement {
         }
 
         if (isHovered || focused) {
-            buttonDelete.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            buttonDelete.extractRenderState(graphics);
         }
 
         graphics.text(font, PlayerNameFormatter.getDisplayName(user), x + 16, y + 3, color);

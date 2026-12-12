@@ -1,7 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import games.alejandrocoria.mapfrontiers.client.gui.screen.dialog.AcceptFrontierCopyConfirmationDialog;
 import games.alejandrocoria.mapfrontiers.client.territory.frontier.FrontierOverlay;
@@ -9,6 +8,7 @@ import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierData;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 
 // Copied from ClientCommandAccept because Fabric uses its own classes for client commands
@@ -16,9 +16,9 @@ public class FabricClientCommandAccept {
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
         LiteralCommandNode<FabricClientCommandSource> literalcommandnode = dispatcher
                 .register(ClientCommands.literal("mapfrontiersacceptcopy")
-                        .then(ClientCommands.argument("invitation id", IntegerArgumentType.integer(0, 999)).executes(
+                        .then(ClientCommands.argument("invitation id", IntegerArgument.integer(0, 999)).executes(
                                 (commandSource) -> acceptInvitation(commandSource.getSource(),
-                                        IntegerArgumentType.getInteger(commandSource, "invitation id")))
+                                        IntegerArgument.getInteger(commandSource, "invitation id")))
                         )
                 );
 

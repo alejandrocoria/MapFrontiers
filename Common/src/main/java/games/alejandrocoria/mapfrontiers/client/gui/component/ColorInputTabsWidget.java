@@ -132,8 +132,8 @@ public class ColorInputTabsWidget implements Layout {
         textHex.setFocused(false);
     }
 
-    public void renderTabbedBoxBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        tabbedBox.renderBackground(graphics, mouseX, mouseY, partialTicks);
+    public void renderTabbedBoxBackground(GuiGraphicsExtractor graphics) {
+        tabbedBox.renderBackground(graphics);
     }
 
     @Override

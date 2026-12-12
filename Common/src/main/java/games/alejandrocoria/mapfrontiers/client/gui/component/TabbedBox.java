@@ -146,7 +146,7 @@ public class TabbedBox implements Layout {
     private void updateContentVisibility() {
         for (int i = 0; i < contents.size(); ++i) {
             final boolean visible = i == selected;
-            contents.get(i).visitWidgets((widget) -> widget.visible = visible);
+            contents.get(i).visitWidgets((widget) -> widget.setVisible(visible));
         }
     }
 
@@ -231,7 +231,7 @@ public class TabbedBox implements Layout {
         return mainLayout.getY();
     }
 
-    public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderBackground(GuiGraphicsExtractor graphics) {
         int backgroundWidth = getWidth();
         int backgroundHeight = getHeight();
         graphics.fill(getX(), getY() + TAB_HEIGHT, getX() + backgroundWidth - 1, getY() + backgroundHeight - 1, ColorConstants.SCREEN_FRAME_BG);
@@ -344,7 +344,7 @@ public class TabbedBox implements Layout {
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        public void extractContents(GuiGraphicsExtractor graphics) {
             graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ColorConstants.SCREEN_FRAME_BG);
 
             graphics.horizontalLine(getX(), getX() + getWidth(), getY(), isKeyboardFocused() ? ColorConstants.TAB_BORDER_FOCUSED : ColorConstants.TAB_BORDER_NORMAL);

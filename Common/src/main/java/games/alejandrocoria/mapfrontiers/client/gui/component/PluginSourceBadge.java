@@ -24,7 +24,7 @@ public class PluginSourceBadge extends AbstractWidgetNoNarration {
                 resolveMessage(font, sourcePluginId, showLabel));
 
         this.font = font;
-        this.visible = SourcePluginUiHelper.hasSourcePlugin(sourcePluginId);
+        this.setVisible(SourcePluginUiHelper.hasSourcePlugin(sourcePluginId));
         this.active = this.visible;
 
         if (!this.visible) {
@@ -38,7 +38,7 @@ public class PluginSourceBadge extends AbstractWidgetNoNarration {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (!visible) {
             return;
         }

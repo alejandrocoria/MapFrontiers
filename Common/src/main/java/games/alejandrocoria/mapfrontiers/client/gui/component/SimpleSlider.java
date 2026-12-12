@@ -276,7 +276,7 @@ public class SimpleSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         AbstractSliderButtonAccessor accessor = (AbstractSliderButtonAccessor) this;
         boolean canChangeValue = accessor.getCanChangeValue();
         boolean keyboardFocused = isKeyboardFocused();
@@ -320,6 +320,6 @@ public class SimpleSlider extends AbstractSliderButton {
 
         label.setColor(!active ? ColorConstants.SLIDER_TEXT_DISABLED
                 : isHovered || keyboardFocused ? ColorConstants.SLIDER_TEXT_HIGHLIGHT : ColorConstants.SLIDER_TEXT_NORMAL);
-        label.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        label.extractRenderState(graphics);
     }
 }

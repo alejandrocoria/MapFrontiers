@@ -67,7 +67,7 @@ public class PathStylePreviewWidget extends AbstractWidgetNoNarration {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         previewPanel.drawPanelBackground(graphics, getX(), getY(), getWidth(), getHeight(), MAP_SIZE);
         drawPreview(graphics);
         graphics.nextStratum();

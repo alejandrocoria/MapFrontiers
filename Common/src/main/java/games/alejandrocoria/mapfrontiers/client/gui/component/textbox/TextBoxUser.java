@@ -120,14 +120,14 @@ public class TextBoxUser extends TextBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (error == null) {
             setTextColor(ColorConstants.TEXTBOX_TEXT);
         } else {
             setTextColor(ColorConstants.TEXT_ERROR_NORMAL);
         }
 
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+        super.extractWidgetRenderState(graphics);
 
         if (error != null) {
             List<FormattedCharSequence> errorList = font.split(error, width - POPUP_PADDING * 2);

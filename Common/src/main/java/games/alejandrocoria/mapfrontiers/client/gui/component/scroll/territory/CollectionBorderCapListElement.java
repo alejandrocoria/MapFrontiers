@@ -17,7 +17,7 @@ public class CollectionBorderCapListElement extends ScrollBox.ScrollElement {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks,
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics,
                                             boolean selected, boolean focused) {
         graphics.fill(x, y, x + width, y + height, color);
     }

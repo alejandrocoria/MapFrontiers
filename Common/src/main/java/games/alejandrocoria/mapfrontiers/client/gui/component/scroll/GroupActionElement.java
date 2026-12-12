@@ -37,7 +37,7 @@ public class GroupActionElement extends ScrollBox.ScrollElement {
         createFrontier = new CheckBoxButton(group.hasAction(FrontierSettings.Action.CreateGlobalFrontier),
                 (b) -> actionChangedCallback.accept(group, FrontierSettings.Action.CreateGlobalFrontier, b.isChecked()));
         createFrontier.active = !ownersGroup;
-        createFrontier.visible = !ownersGroup;
+        createFrontier.setVisible(!ownersGroup);
 
         deleteFrontier = new CheckBoxButton(group.hasAction(FrontierSettings.Action.DeleteGlobalFrontier),
                 (b) -> actionChangedCallback.accept(group, FrontierSettings.Action.DeleteGlobalFrontier, b.isChecked()));
@@ -48,12 +48,12 @@ public class GroupActionElement extends ScrollBox.ScrollElement {
         updateSettings = new CheckBoxButton(group.hasAction(FrontierSettings.Action.UpdateSettings),
                 (b) -> actionChangedCallback.accept(group, FrontierSettings.Action.UpdateSettings, b.isChecked()));
         updateSettings.active = !ownersGroup;
-        updateSettings.visible = !ownersGroup;
+        updateSettings.setVisible(!ownersGroup);
 
         personalFrontier = new CheckBoxButton(group.hasAction(FrontierSettings.Action.SharePersonalFrontier),
                 (b) -> actionChangedCallback.accept(group, FrontierSettings.Action.SharePersonalFrontier, b.isChecked()));
         personalFrontier.active = !ownersGroup;
-        personalFrontier.visible = !ownersGroup;
+        personalFrontier.setVisible(!ownersGroup);
 
         children = List.of(createFrontier, deleteFrontier, updateFrontier, updateSettings, personalFrontier);
     }
@@ -79,7 +79,7 @@ public class GroupActionElement extends ScrollBox.ScrollElement {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean selected, boolean focused) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, boolean selected, boolean focused) {
         if (isHovered) {
             graphics.fill(x, y, x + width, y + height, ColorConstants.SCROLL_ELEMENT_HOVERED);
         }
@@ -91,11 +91,11 @@ public class GroupActionElement extends ScrollBox.ScrollElement {
 
         graphics.text(font, text, x + 4, y + 4, ColorConstants.GROUP_ACTION_TEXT);
 
-        createFrontier.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        deleteFrontier.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        updateFrontier.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        updateSettings.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        personalFrontier.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        createFrontier.extractRenderState(graphics);
+        deleteFrontier.extractRenderState(graphics);
+        updateFrontier.extractRenderState(graphics);
+        updateSettings.extractRenderState(graphics);
+        personalFrontier.extractRenderState(graphics);
     }
 
     @Override

@@ -7,7 +7,7 @@ import games.alejandrocoria.mapfrontiers.client.territory.frontier.FrontierOverl
 import games.alejandrocoria.mapfrontiers.platform.Services;
 import games.alejandrocoria.mapfrontiers.platform.services.IJourneyMapHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -50,7 +50,7 @@ public class FrontierPreviewPanel {
     }
 
     public void drawPanelBackground(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int sourceSize) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, x, y, 0, 0, width, height, sourceSize,
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x, y, 0, 0, width, height, sourceSize,
                 sourceSize, BACKGROUND_TEXTURE_SIZE, BACKGROUND_TEXTURE_SIZE);
     }
 

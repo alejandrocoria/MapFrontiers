@@ -43,7 +43,7 @@ public class SimpleButton extends ButtonBase {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         if (!active) {
             label.setColor(textColorInactive);
         } else if (isHoveredOrKeyboardFocused()) {
@@ -56,7 +56,7 @@ public class SimpleButton extends ButtonBase {
         graphics.outline(getX(), getY(), width, height, borderColor);
         graphics.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, ColorConstants.SIMPLE_BUTTON_BG);
 
-        label.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        label.extractRenderState(graphics);
     }
 
     public void setTextColors(int color, int highlight) {

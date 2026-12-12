@@ -160,7 +160,7 @@ public class HUD {
         }
     }
 
-    public void drawInGameHUD(GuiGraphicsExtractor graphics, float partialTicks) {
+    public void drawInGameHUD(GuiGraphicsExtractor graphics) {
         if (previewMode) {
             return;
         }
@@ -181,10 +181,10 @@ public class HUD {
             return;
         }
 
-        draw(graphics, partialTicks);
+        draw(graphics);
     }
 
-    public void draw(GuiGraphicsExtractor graphics, float partialTicks) {
+    public void draw(GuiGraphicsExtractor graphics) {
         if (displayWidth != mc.getWindow().getWidth() || displayHeight != mc.getWindow().getHeight()) {
             needUpdate = true;
         }
@@ -215,7 +215,7 @@ public class HUD {
         graphics.pose().scale(1.0f / factor, 1.0f / factor);
 
         for (PreparedSlot slot : preparedSlots) {
-            slot.render(graphics, frameColor, textNameColor, textOwnerColor, partialTicks);
+            slot.render(graphics, frameColor, textNameColor, textOwnerColor);
         }
 
         graphics.pose().popMatrix();
@@ -297,7 +297,7 @@ public class HUD {
 
     private interface PreparedSlot {
         int getHeight();
-        void render(GuiGraphicsExtractor graphics, int frameColor, int textNameColor, int textOwnerColor, float partialTicks);
+        void render(GuiGraphicsExtractor graphics, int frameColor, int textNameColor, int textOwnerColor);
     }
 
     private class NameSlotRenderer implements SlotRenderer {
@@ -442,13 +442,13 @@ public class HUD {
         }
 
         @Override
-        public void render(GuiGraphicsExtractor graphics, int frameColor, int textNameColor, int textOwnerColor, float partialTicks) {
+        public void render(GuiGraphicsExtractor graphics, int frameColor, int textNameColor, int textOwnerColor) {
             graphics.fill(posX, posY + offsetY, posX + hudWidth, posY + offsetY + height, frameColor);
 
             int textColor = nameSlot ? textNameColor : textOwnerColor;
             for (StringWidget widget : widgets) {
                 widget.setColor(textColor);
-                widget.extractRenderState(graphics, 0, 0, partialTicks);
+                widget.extractRenderState(graphics);
             }
         }
     }
@@ -472,7 +472,7 @@ public class HUD {
         }
 
         @Override
-        public void render(GuiGraphicsExtractor graphics, int frameColor, int textNameColor, int textOwnerColor, float partialTicks) {
+        public void render(GuiGraphicsExtractor graphics, int frameColor, int textNameColor, int textOwnerColor) {
             graphics.fill(bannerBounds[0] - 2, bannerBounds[1] - 2, bannerBounds[2] + 2, bannerBounds[3] + 2, frameColor);
             frontier.getBannerRenderer().renderBanner(graphics, bannerX, bannerY, bannerScale);
         }

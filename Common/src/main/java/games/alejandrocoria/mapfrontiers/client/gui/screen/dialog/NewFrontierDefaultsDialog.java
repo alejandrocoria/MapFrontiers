@@ -146,10 +146,10 @@ public class NewFrontierDefaultsDialog extends PanelDialog {
     }
 
     @Override
-    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderScaledBackgroundScreen(graphics, mouseX, mouseY, partialTicks);
+    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics) {
+        super.renderScaledBackgroundScreen(graphics);
         if (colorInputs != null) {
-            colorInputs.renderTabbedBoxBackground(graphics, mouseX, mouseY, partialTicks);
+            colorInputs.renderTabbedBoxBackground(graphics);
         }
     }
 

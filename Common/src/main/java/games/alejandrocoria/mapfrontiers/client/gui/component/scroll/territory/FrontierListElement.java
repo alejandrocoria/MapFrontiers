@@ -15,12 +15,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -179,7 +179,7 @@ public class FrontierListElement extends TerritoryListRowElement implements Scro
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean selected, boolean focused) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, boolean selected, boolean focused) {
         int selectionRightBound = getSelectionRightBound();
         if (isHovered) {
             graphics.fill(x, y, selectionRightBound, y + height, ColorConstants.SCROLL_ELEMENT_HOVERED);
@@ -193,14 +193,14 @@ public class FrontierListElement extends TerritoryListRowElement implements Scro
         String visibleName2 = ellipsize(name2, maxNameWidth);
         boolean name1Truncated = !visibleName1.equals(name1);
         boolean name2Truncated = !visibleName2.equals(name2);
-        boolean showExpandedNames = isNameAreaHovered(mouseX, mouseY, rowContentX, nameX) && (name1Truncated || name2Truncated);
+        boolean showExpandedNames = isNameAreaHovered(graphics.mouseX(), graphics.mouseY(), rowContentX, nameX) && (name1Truncated || name2Truncated);
 
         graphics.fill(x, y, x + 2, y + height, collectionColor);
         graphics.fill(x + width - 2, y, x + width, y + height, collectionColor);
 
         graphics.text(font, owner, rowContentX + METADATA_X, y + 4, ColorConstants.TEXT);
         graphics.text(font, dimension, rowContentX + METADATA_X, y + 14, ColorConstants.TEXT_DIMENSION);
-        renderSourcePlugin(graphics, mouseX, mouseY, partialTicks);
+        renderSourcePlugin(graphics);
 
         int nameColor = selected ? ColorConstants.TEXT_HIGHLIGHT : ColorConstants.TEXT;
         drawNameLine(graphics, name1, visibleName1, name1Truncated, showExpandedNames, NAME_LINE_1_Y,
@@ -209,8 +209,8 @@ public class FrontierListElement extends TerritoryListRowElement implements Scro
                 nameColor, rowContentX, nameX);
 
         drawShapeBadge(graphics, selected, rowContentX);
-        renderActionButtons(graphics, mouseX, mouseY, partialTicks, focused);
-        renderCheckBox(graphics, mouseX, mouseY, partialTicks, focused);
+        renderActionButtons(graphics, focused);
+        renderCheckBox(graphics, focused);
     }
 
     @Override
@@ -224,30 +224,30 @@ public class FrontierListElement extends TerritoryListRowElement implements Scro
         graphics.outline(left, top, width - 4, height, ColorConstants.FRONTIER_LIST_ROW_OUTLINE);
     }
 
-    private void renderCheckBox(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean focused) {
+    private void renderCheckBox(GuiGraphicsExtractor graphics, boolean focused) {
         if (!shouldRenderCheckBox(focused)) {
             return;
         }
 
-        checkBoxButton.visible = true;
+        checkBoxButton.setVisible(true);
         checkBoxButton.active = true;
-        checkBoxButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        checkBoxButton.extractRenderState(graphics);
     }
 
-    private void renderActionButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean focused) {
+    private void renderActionButtons(GuiGraphicsExtractor graphics, boolean focused) {
         if (visibilityButton != null && (focused || isHovered || !frontier.getVisibilityData().getFrontier())) {
             visibilityButton.setType(getVisibilityButtonType());
             visibilityButton.setTooltip(getVisibilityTooltip());
-            visibilityButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            visibilityButton.extractRenderState(graphics);
         }
         if (deleteButton != null && (focused || isHovered)) {
-            deleteButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            deleteButton.extractRenderState(graphics);
         }
     }
 
-    private void renderSourcePlugin(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    private void renderSourcePlugin(GuiGraphicsExtractor graphics) {
         if (sourcePluginWidget != null) {
-            sourcePluginWidget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            sourcePluginWidget.extractRenderState(graphics);
         }
     }
 
@@ -276,10 +276,10 @@ public class FrontierListElement extends TerritoryListRowElement implements Scro
 
         int iconX = rowContentX + SHAPE_BADGE_X;
         int iconY = y + SHAPE_BADGE_ICON_Y;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, fillTexture, iconX, iconY, 0, 0, SHAPE_BADGE_ICON_WIDTH,
+        graphics.blit(GuiPipeline.TEXTURED, fillTexture, iconX, iconY, 0, 0, SHAPE_BADGE_ICON_WIDTH,
                 SHAPE_BADGE_ICON_HEIGHT, SHAPE_BADGE_ICON_WIDTH, SHAPE_BADGE_ICON_HEIGHT, frontier.getColor() | 0xFF000000);
         int outlineColor = selected ? ColorConstants.SHAPE_BADGE_OUTLINE_SELECTED : ColorConstants.SHAPE_BADGE_OUTLINE_NORMAL;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, outlineTexture, iconX, iconY, 0, 0, SHAPE_BADGE_ICON_WIDTH,
+        graphics.blit(GuiPipeline.TEXTURED, outlineTexture, iconX, iconY, 0, 0, SHAPE_BADGE_ICON_WIDTH,
                 SHAPE_BADGE_ICON_HEIGHT, SHAPE_BADGE_ICON_WIDTH, SHAPE_BADGE_ICON_HEIGHT, outlineColor);
 
         String countText = Integer.toString(count);
@@ -303,7 +303,7 @@ public class FrontierListElement extends TerritoryListRowElement implements Scro
             int bgLeft = rowContentX + nameX - 1;
             int bgOpaqueRight = bgLeft + textWidth + 2;
             graphics.fill(bgLeft, y + lineY + NAME_LINE_BG_TOP_OFFSET, bgOpaqueRight, y + lineY + NAME_LINE_BG_BOTTOM_OFFSET, ColorConstants.SCROLL_ELEMENT_SELECTED);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, NAME_FADE_TEXTURE, bgOpaqueRight, y + lineY + NAME_LINE_BG_TOP_OFFSET, 0, 0,
+            graphics.blit(GuiPipeline.TEXTURED, NAME_FADE_TEXTURE, bgOpaqueRight, y + lineY + NAME_LINE_BG_TOP_OFFSET, 0, 0,
                     NAME_LINE_BG_FADE_WIDTH, NAME_LINE_BG_BOTTOM_OFFSET - NAME_LINE_BG_TOP_OFFSET, NAME_LINE_BG_FADE_WIDTH,
                     NAME_LINE_BG_BOTTOM_OFFSET - NAME_LINE_BG_TOP_OFFSET, ColorConstants.SCROLL_ELEMENT_SELECTED);
         }

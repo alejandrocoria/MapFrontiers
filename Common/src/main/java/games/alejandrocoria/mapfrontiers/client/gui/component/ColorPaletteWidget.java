@@ -116,7 +116,7 @@ public class ColorPaletteWidget extends AbstractWidgetNoNarration {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int col = 0;
         int row = 0;
         for (int c : (active ? PALETTE_COLORS : PALETTE_COLORS_INACTIVE)) {

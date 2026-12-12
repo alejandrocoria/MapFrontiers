@@ -48,7 +48,7 @@ public class GroupElement extends ScrollBox.ScrollElement {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean selected, boolean focused) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, boolean selected, boolean focused) {
         int color = ColorConstants.TEXT;
         if (selected) {
             color = ColorConstants.TEXT_HIGHLIGHT;
@@ -59,7 +59,7 @@ public class GroupElement extends ScrollBox.ScrollElement {
         }
 
         if (buttonDelete != null && (isHovered || focused)) {
-            buttonDelete.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            buttonDelete.extractRenderState(graphics);
         }
 
         String text = group.getName();

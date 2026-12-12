@@ -55,7 +55,7 @@ public class StringWidget extends net.minecraft.client.gui.components.StringWidg
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (scale != 1.f) {
             guiGraphics.pose().pushMatrix();
             guiGraphics.pose().scale(scale, scale);

@@ -62,7 +62,7 @@ public class PreviewFrontiersWidget extends AbstractWidgetNoNarration {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         previewPanel.drawPanelBackground(graphics, getX(), getY(), getWidth(), getHeight(), SIZE);
         previewPanel.drawPreview(graphics, getX(), getY(), SIZE, scaleFactor);
         graphics.nextStratum();

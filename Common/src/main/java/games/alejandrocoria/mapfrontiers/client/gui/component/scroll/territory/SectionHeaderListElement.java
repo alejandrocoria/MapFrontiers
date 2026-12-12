@@ -59,12 +59,12 @@ public class SectionHeaderListElement extends TerritoryListRowElement implements
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks,
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics,
                                             boolean selected, boolean focused) {
         int titleX = getTitleLeft();
         graphics.text(font, title, titleX, y + TITLE_Y, color);
         if (addEnabled) {
-            addButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            addButton.extractRenderState(graphics);
         }
     }
 

@@ -3,8 +3,8 @@ package games.alejandrocoria.mapfrontiers.client.gui.component.button;
 import games.alejandrocoria.mapfrontiers.client.gui.ColorConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -34,11 +34,11 @@ public final class BannerLinkButton extends ButtonBase {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(getX(), getY());
         graphics.pose().scale(pixelsToGui, pixelsToGui);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, FOCUS_BORDER_PIXELS, FOCUS_BORDER_PIXELS, 0, 0,
+        graphics.blit(GuiPipeline.TEXTURED, texture, FOCUS_BORDER_PIXELS, FOCUS_BORDER_PIXELS, 0, 0,
                 textureWidth, textureHeight, textureWidth, textureHeight);
         if (isKeyboardFocused()) {
             graphics.outline(0, 0, textureWidth + 2 * FOCUS_BORDER_PIXELS,

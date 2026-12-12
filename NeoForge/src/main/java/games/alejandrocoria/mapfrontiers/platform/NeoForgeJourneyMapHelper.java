@@ -1,5 +1,6 @@
 package games.alejandrocoria.mapfrontiers.platform;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.CollectionOverlay;
 import games.alejandrocoria.mapfrontiers.client.territory.frontier.FrontierOverlay;
@@ -18,6 +19,8 @@ import journeymap.client.render.GuiRenderToTexture;
 import journeymap.client.render.draw.DrawMarkerStep;
 import journeymap.client.render.draw.DrawPolygonStep;
 import journeymap.client.render.map.MapRenderer;
+import journeymap.client.texture.JmDynamicTexture;
+import journeymap.client.texture.JmTextures;
 import journeymap.client.texture.TextureCache;
 import journeymap.client.ui.UIManager;
 import journeymap.client.ui.component.screens.JmUI;
@@ -165,6 +168,11 @@ public class NeoForgeJourneyMapHelper implements IJourneyMapHelper {
     @Override
     public ICustomPreviewRenderer createCustomPreviewRenderer() {
         return new CustomPreviewRenderer();
+    }
+
+    @Override
+    public void registerTexture(Identifier location, NativeImage image) {
+        JmTextures.register(location, new JmDynamicTexture(location::toString, image));
     }
 
     @Override

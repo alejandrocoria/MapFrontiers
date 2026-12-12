@@ -166,9 +166,9 @@ public abstract class AutoScaledScreen extends LayeredScreen {
         return scaleFactor;
     }
 
-    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {}
+    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics) {}
 
-    protected void renderScaledScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {}
+    protected void renderScaledScreen(GuiGraphicsExtractor graphics) {}
 
     protected SimpleButton addBottomButton(SimpleButton child) {
         if (bottomButtons == null) {
@@ -204,18 +204,18 @@ public abstract class AutoScaledScreen extends LayeredScreen {
             graphics.centeredText(font, title, this.actualWidth / 2, 12, ColorConstants.SCREEN_TITLE_TEXT);
         }
 
-        renderScaledBackgroundScreen(graphics, mouseX, mouseY, partialTicks);
+        renderScaledBackgroundScreen(graphics);
 
         for (GuiEventListener child : children()) {
             if (child instanceof Renderable renderable) {
-                renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                renderable.extractRenderState(graphics);
             }
         }
 
-        renderScaledScreen(graphics, mouseX, mouseY, partialTicks);
+        renderScaledScreen(graphics);
 
         if (minecraft.gui.screen() == this) {
-            graphics.extractDeferredElements(mouseX, mouseY, partialTicks);
+            graphics.extractDeferredElements();
         }
 
         if (scaleFactor != 1.f) {

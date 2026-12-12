@@ -1,28 +1,27 @@
 package games.alejandrocoria.mapfrontiers.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.server.territory.ServerTerritoryOperationResult;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 public class CommandAccept {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> literalcommandnode = dispatcher
-                .register(Commands.literal("mapfrontiersaccept").requires(CommandAccept::checkPermission)
-                        .then(Commands.argument("invitation id", IntegerArgumentType.integer(0, 999)).executes(
+                .register(Commands.literal("mapfrontiersaccept")
+                        .then(Commands.argument("invitation id", IntegerArgument.integer(0, 999)).executes(
                                 (commandSource) -> acceptInvitation(commandSource.getSource(),
-                                        IntegerArgumentType.getInteger(commandSource, "invitation id")))
+                                        IntegerArgument.getInteger(commandSource, "invitation id")))
                         )
                 );
 
-        dispatcher.register(Commands.literal("mfaccept").requires(CommandAccept::checkPermission)
-                .redirect(literalcommandnode)
+        dispatcher.register(Commands.literal("mfaccept").redirect(literalcommandnode)
         );
     }
 
@@ -30,6 +29,11 @@ public class CommandAccept {
         Level world = source.getLevel();
         if (!world.isClientSide()) {
             if (MapFrontiers.getServerRuntime() == null) {
+                return messageID;
+            }
+
+            if (!MapFrontiers.getServerRuntime().getShareService().canSendCommandAcceptFrontier(source.getPlayerOrException())) {
+                source.sendFailure(Component.literal("You do not have permission to use this command"));
                 return messageID;
             }
 
@@ -59,14 +63,5 @@ public class CommandAccept {
         }
 
         return messageID;
-    }
-
-    public static boolean checkPermission(CommandSourceStack source) {
-        try {
-            return MapFrontiers.getServerRuntime() != null
-                    && MapFrontiers.getServerRuntime().getShareService().canSendCommandAcceptFrontier(source.getPlayerOrException());
-        } catch (CommandSyntaxException e) {
-            return false;
-        }
     }
 }

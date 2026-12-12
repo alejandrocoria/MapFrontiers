@@ -1,7 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import games.alejandrocoria.mapfrontiers.client.ChatFrontiers;
 import games.alejandrocoria.mapfrontiers.client.MapFrontiersClient;
@@ -11,15 +10,16 @@ import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 
 public class ClientCommandAccept {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> literalcommandnode = dispatcher
                 .register(Commands.literal("mapfrontiersacceptcopy")
-                        .then(Commands.argument("invitation id", IntegerArgumentType.integer(0, 999)).executes(
+                        .then(Commands.argument("invitation id", IntegerArgument.integer(0, 999)).executes(
                                 (commandSource) -> acceptInvitation(commandSource.getSource(),
-                                        IntegerArgumentType.getInteger(commandSource, "invitation id")))
+                                        IntegerArgument.getInteger(commandSource, "invitation id")))
                         )
                 );
 

@@ -5,8 +5,8 @@ import games.alejandrocoria.mapfrontiers.client.gui.ColorConstants;
 import games.alejandrocoria.mapfrontiers.client.gui.component.StringWidget;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -44,14 +44,14 @@ public class RadioListElement<T> extends ScrollBox.ScrollElement {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean selected, boolean focused) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, boolean selected, boolean focused) {
         if (isHovered) {
             graphics.fill(x, y, x + width, y + height, ColorConstants.SCROLL_ELEMENT_HOVERED);
         }
 
         drawRadio(graphics, x + 2, y + 2, selected);
 
-        label.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        label.extractRenderState(graphics);
     }
 
     @Override
@@ -64,6 +64,6 @@ public class RadioListElement<T> extends ScrollBox.ScrollElement {
     }
 
     private void drawRadio(GuiGraphicsExtractor graphics, int x, int y, boolean checked) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, checked ? 11 : 0, 0, 11, 11, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, checked ? 11 : 0, 0, 11, 11, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }
 }

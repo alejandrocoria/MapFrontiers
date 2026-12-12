@@ -8,15 +8,15 @@ import games.alejandrocoria.mapfrontiers.common.territory.BannerData;
 import games.alejandrocoria.mapfrontiers.mixin.client.CubeInvoker;
 import games.alejandrocoria.mapfrontiers.mixin.client.GuiGraphicsAccessor;
 import games.alejandrocoria.mapfrontiers.mixin.client.SpriteContentsInvoker;
+import games.alejandrocoria.mapfrontiers.platform.Services;
 import journeymap.api.v2.client.model.MapImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +25,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
@@ -106,8 +107,7 @@ public class BannerRenderer {
             }
 
             Identifier newTextureLocation = Identifier.fromNamespaceAndPath(MapFrontiers.MODID, "banner/" + id + "/" + textureInstanceId);
-            DynamicTexture texture = new DynamicTexture(() -> newTextureLocation.toString(), tempBannerImage.mappedCopy(ARGB::opaque));
-            mc.getTextureManager().register(newTextureLocation, texture);
+            Services.JOURNEYMAP.registerTexture(newTextureLocation, tempBannerImage.mappedCopy(ARGB::opaque));
             textureLocation = newTextureLocation;
             textureRevision++;
         } finally {
@@ -121,7 +121,7 @@ public class BannerRenderer {
             for (int x = 0; x < bannerImage.getWidth(); ++x) {
                 int u = (int) (Mth.lerp((x + 0.5f) / bannerImage.getWidth(), flagUV[2], flagUV[0]) * sprite.width());
                 int v = (int) (Mth.lerp((y + 0.5f) / bannerImage.getHeight(), flagUV[1], flagUV[3]) * sprite.height());
-                int color = ARGB.multiply(spriteImage.getPixel(u, v), dye.getTextureDiffuseColor());
+                int color = ARGB.multiply(spriteImage.getPixel(u, v), CommonColors.TEXTURE_TINT_COLORS.pick(dye));
                 blendPixel(bannerImage, x, y, color);
             }
         }
@@ -177,7 +177,7 @@ public class BannerRenderer {
         graphics.pose().rotate((float) Math.toRadians(rotation));
         graphics.pose().translate(-centerX, -centerY);
 
-        ((GuiGraphicsAccessor) graphics).innerBlitInvoker(RenderPipelines.GUI_TEXTURED, textureLocation, x, x + width, y, y + height, 0, 1, 0, 1, ColorConstants.TEXTURE_TINT_NONE);
+        ((GuiGraphicsAccessor) graphics).innerBlitInvoker(GuiPipeline.TEXTURED, textureLocation, x, x + width, y, y + height, 0, 1, 0, 1, ColorConstants.TEXTURE_TINT_NONE);
 
         graphics.pose().popMatrix();
     }

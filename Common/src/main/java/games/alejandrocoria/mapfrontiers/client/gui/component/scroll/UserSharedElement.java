@@ -87,21 +87,21 @@ public class UserSharedElement extends ScrollBox.ScrollElement {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, boolean selected, boolean focused) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, boolean selected, boolean focused) {
         if (isHovered) {
             graphics.fill(x, y, x + width, y + height, ColorConstants.SCROLL_ELEMENT_HOVERED);
         }
 
         if (isHovered || focused) {
             if (buttonDelete != null) {
-                buttonDelete.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                buttonDelete.extractRenderState(graphics);
             }
         }
 
         graphics.text(font, PlayerNameFormatter.getDisplayName(user.getPlayerId()), x + 16, y + 4, ColorConstants.USER_SHARED_TEXT);
 
-        updateFrontier.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        updateSettings.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        updateFrontier.extractRenderState(graphics);
+        updateSettings.extractRenderState(graphics);
 
         if (user.isPending()) {
             graphics.text(font, I18n.get("mapfrontiers.pending", ChatFormatting.ITALIC), x + 350, y + 3, ColorConstants.TEXT_PENDING);

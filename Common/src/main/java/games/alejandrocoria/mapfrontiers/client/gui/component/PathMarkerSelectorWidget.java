@@ -7,12 +7,12 @@ import games.alejandrocoria.mapfrontiers.platform.Services;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -103,8 +103,8 @@ public class PathMarkerSelectorWidget extends AbstractWidgetNoNarration {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        int hoveredIndex = getHoveredIndex(mouseX, mouseY);
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int hoveredIndex = getHoveredIndex(graphics.mouseX(), graphics.mouseY());
 
         int x = getX();
         for (int i = 0; i < PathMarkerCatalog.BUILT_INS.size(); ++i) {
@@ -120,7 +120,7 @@ public class PathMarkerSelectorWidget extends AbstractWidgetNoNarration {
                 Services.JOURNEYMAP.prepareMapTexture(entry.texture());
                 int markerX = x + (CELL_SIZE - MarkerImageConstants.SELECTOR_DISPLAY_SIZE) / 2;
                 int markerY = getY() + (CELL_SIZE - MarkerImageConstants.SELECTOR_DISPLAY_SIZE) / 2;
-                graphics.blit(RenderPipelines.GUI_TEXTURED, entry.texture(), markerX, markerY, 0, 0,
+                graphics.blit(GuiPipeline.TEXTURED, entry.texture(), markerX, markerY, 0, 0,
                         MarkerImageConstants.SELECTOR_DISPLAY_SIZE, MarkerImageConstants.SELECTOR_DISPLAY_SIZE,
                         MarkerImageConstants.TEXTURE_SIZE, MarkerImageConstants.TEXTURE_SIZE,
                         MarkerImageConstants.TEXTURE_SIZE, MarkerImageConstants.TEXTURE_SIZE,

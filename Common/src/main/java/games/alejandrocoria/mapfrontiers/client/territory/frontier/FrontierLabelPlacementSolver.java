@@ -391,7 +391,7 @@ public final class FrontierLabelPlacementSolver {
         }
 
         double t = ((px - ax) * dx + (pz - az) * dz) / lengthSquared;
-        t = Mth.clamp(t, 0.0, 1.0);
+        t = Math.clamp(t, 0.0, 1.0);
         double closestX = ax + t * dx;
         double closestZ = az + t * dz;
         return Point2D.distance(px, pz, closestX, closestZ);

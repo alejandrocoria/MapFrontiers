@@ -52,7 +52,7 @@ public class CheckBoxButton extends ButtonBase {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         if (!visible) {
             return;
         }

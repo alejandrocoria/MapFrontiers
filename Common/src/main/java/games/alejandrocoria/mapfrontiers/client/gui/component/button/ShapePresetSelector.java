@@ -8,15 +8,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -126,7 +125,7 @@ abstract class ShapePresetSelector extends AbstractWidgetNoNarration {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         for (int i = 0; i < buttonCount; ++i) {
             int col = i % columns;
             int row = i / columns;
@@ -134,7 +133,7 @@ abstract class ShapePresetSelector extends AbstractWidgetNoNarration {
             int texY = i == selected ? BUTTON_SIZE : 0;
             int x = getX() + col * BUTTON_SPACING;
             int y = getY() + row * BUTTON_SPACING + BUTTON_Y_OFFSET;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, texX, texY, BUTTON_SIZE, BUTTON_SIZE,
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, texX, texY, BUTTON_SIZE, BUTTON_SIZE,
                     TEXTURE_WIDTH, TEXTURE_HEIGHT);
             if (i == selected) {
                 graphics.fill(x, y, x + BUTTON_SIZE, y + 1, ColorConstants.SHAPE_PRESET_SELECTOR_SELECTION_BORDER);
@@ -152,7 +151,7 @@ abstract class ShapePresetSelector extends AbstractWidgetNoNarration {
             graphics.outline(x - 1, y - 1, BUTTON_SIZE + 2, BUTTON_SIZE + 2, ColorConstants.SHAPE_PRESET_SELECTOR_FOCUS_OUTLINE);
         }
 
-        labelShapes.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        labelShapes.extractRenderState(graphics);
     }
 
     protected abstract void onSelectionChanged();
@@ -179,7 +178,7 @@ abstract class ShapePresetSelector extends AbstractWidgetNoNarration {
     }
 
     private int clampSelected(int selected) {
-        return Mth.clamp(selected, 0, buttonCount - 1);
+        return Math.clamp(selected, 0, buttonCount - 1);
     }
 
     private int getNextFocusedIndex(ScreenDirection direction) {

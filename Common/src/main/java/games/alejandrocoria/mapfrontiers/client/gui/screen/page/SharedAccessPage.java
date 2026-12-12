@@ -257,11 +257,11 @@ public class SharedAccessPage extends PageScreen {
 
     private void resetLabels() {
         if (users.getElements().isEmpty()) {
-            updateFrontier.visible = false;
-            updateSettings.visible = false;
+            updateFrontier.setVisible(false);
+            updateSettings.setVisible(false);
         } else {
-            updateFrontier.visible = true;
-            updateSettings.visible = true;
+            updateFrontier.setVisible(true);
+            updateSettings.setVisible(true);
         }
     }
 

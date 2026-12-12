@@ -3,8 +3,8 @@ package games.alejandrocoria.mapfrontiers.client.gui.component.button;
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.client.gui.ColorConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -99,7 +99,7 @@ public class IconButton extends ButtonBase {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         int stateIndex = 0;
         int color = ColorConstants.ICON_COLOR_NORMAL;
         if (!active) {
@@ -114,7 +114,7 @@ public class IconButton extends ButtonBase {
 
         int u = type.frameWidth * stateIndex;
         int v = type.frameHeight * currentVariant;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, type.texture, getX(), getY(), u, v, width, height,
+        graphics.blit(GuiPipeline.TEXTURED, type.texture, getX(), getY(), u, v, width, height,
                 type.textureWidth, type.textureHeight, color);
     }
 

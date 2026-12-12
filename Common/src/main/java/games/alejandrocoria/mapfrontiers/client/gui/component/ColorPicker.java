@@ -9,12 +9,12 @@ import games.alejandrocoria.mapfrontiers.common.util.ColorHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -276,14 +276,14 @@ public class ColorPicker extends AbstractWidgetNoNarration {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         updateKeyboardMovement();
         randomButton.active = active;
-        randomButton.visible = visible;
+        randomButton.setVisible(visible);
         randomButton.setFocused(focusedPart == FocusPart.RANDOM && isKeyboardFocused());
         renderHsBackground(graphics);
         renderVBackground(graphics);
-        randomButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        randomButton.extractRenderState(graphics);
         renderSelectedMarkers(graphics);
         renderFocusedMarkers(graphics);
     }
@@ -463,15 +463,15 @@ public class ColorPicker extends AbstractWidgetNoNarration {
     private void renderHsBackground(GuiGraphicsExtractor graphics) {
         int backgroundU = active ? HS_BACKGROUND_U : HS_BACKGROUND_DISABLED_U;
         int backgroundV = active ? HS_BACKGROUND_V : HS_BACKGROUND_DISABLED_V;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), backgroundU, backgroundV,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX(), getY(), backgroundU, backgroundV,
                 HS_SIZE, HS_SIZE, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }
 
     private void renderVBackground(GuiGraphicsExtractor graphics) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() + V_X, getY(), V_BACKGROUND_U, V_BACKGROUND_V,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX() + V_X, getY(), V_BACKGROUND_U, V_BACKGROUND_V,
                 V_WIDTH, V_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT,
                 active ? colorFullBrightness : ColorConstants.COLOR_PICKER_VALUE_DISABLED_TINT);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() + V_X, getY(), V_BORDER_U, V_BORDER_V,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX() + V_X, getY(), V_BORDER_U, V_BORDER_V,
                 V_WIDTH, V_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT, ColorConstants.WHITE);
     }
 
@@ -483,13 +483,13 @@ public class ColorPicker extends AbstractWidgetNoNarration {
 
         int hsSelectionU = active ? HS_SELECTION_U : HS_SELECTION_DISABLED_U;
         int hsSelectionV = active ? HS_SELECTION_V : HS_SELECTION_DISABLED_V;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() + (int) hsX + HS_CENTER - HS_SELECTION_OFFSET,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX() + (int) hsX + HS_CENTER - HS_SELECTION_OFFSET,
                 getY() + (int) hsY + HS_CENTER - HS_SELECTION_OFFSET, hsSelectionU, hsSelectionV,
                 HS_SELECTION_SIZE, HS_SELECTION_SIZE, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
         int vSelectionU = active ? V_SELECTION_U : V_SELECTION_DISABLED_U;
         int vSelectionV = active ? V_SELECTION_V : V_SELECTION_DISABLED_V;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() + V_SELECTION_X, getY() + (int) v - V_MARKER_OFFSET_Y,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX() + V_SELECTION_X, getY() + (int) v - V_MARKER_OFFSET_Y,
                 vSelectionU, vSelectionV, V_SELECTION_WIDTH, V_SELECTION_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }
 
@@ -503,14 +503,14 @@ public class ColorPicker extends AbstractWidgetNoNarration {
         }
 
         if (focusedPart == FocusPart.HS) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE,
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE,
                     getX() + (int) focusedHsX + HS_CENTER - HS_FOCUS_OFFSET,
                     getY() + (int) focusedHsY + HS_CENTER - HS_FOCUS_OFFSET,
                     HS_FOCUS_U, HS_FOCUS_V, HS_FOCUS_SIZE, HS_FOCUS_SIZE, TEXTURE_WIDTH, TEXTURE_HEIGHT);
             return;
         }
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX() + V_SELECTION_X,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX() + V_SELECTION_X,
                 getY() + (int) focusedV - V_MARKER_OFFSET_Y, V_FOCUS_U, V_FOCUS_V,
                 V_FOCUS_WIDTH, V_FOCUS_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }

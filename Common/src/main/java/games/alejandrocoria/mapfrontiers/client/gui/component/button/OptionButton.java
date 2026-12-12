@@ -86,7 +86,7 @@ public class OptionButton extends ButtonBase {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         int c = color;
         if (!active) {
             c = ColorConstants.OPTION_TEXT_DISABLED;

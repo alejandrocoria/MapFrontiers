@@ -1,7 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.gui.component.button;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -54,7 +53,7 @@ public class VertexShapePresetSelector extends ShapePresetSelector {
     }
 
     public List<Vec2> getVertices(int count) {
-        return getVertices(Mth.clamp(count, MIN_CUSTOM_VERTEX_COUNT, MAX_CUSTOM_VERTEX_COUNT), 0.0);
+        return getVertices(Math.clamp(count, MIN_CUSTOM_VERTEX_COUNT, MAX_CUSTOM_VERTEX_COUNT), 0.0);
     }
 
     private List<Vec2> getVertices(int count, double angleOffset) {

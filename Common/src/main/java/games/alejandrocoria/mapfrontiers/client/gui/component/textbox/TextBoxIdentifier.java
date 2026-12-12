@@ -68,8 +68,8 @@ public class TextBoxIdentifier extends TextBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         setTextColor(invalid ? ColorConstants.TEXT_ERROR_NORMAL : ColorConstants.TEXTBOX_TEXT);
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+        super.extractWidgetRenderState(graphics);
     }
 }

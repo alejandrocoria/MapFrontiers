@@ -3,8 +3,8 @@ package games.alejandrocoria.mapfrontiers.client.territory.frontier;
 import com.mojang.blaze3d.platform.NativeImage;
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierData;
+import games.alejandrocoria.mapfrontiers.platform.Services;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.ARGB;
@@ -83,8 +83,7 @@ public final class PathMarkerCatalog {
                 try (InputStream stream = resource.get().open(); NativeImage sourceImage = NativeImage.read(stream)) {
                     NativeImage highlightImage = createHighlightImage(sourceImage);
                     Identifier highlightTexture = getHighlightTextureId(sourceTexture);
-                    DynamicTexture dynamicTexture = new DynamicTexture(() -> highlightTexture.toString(), highlightImage);
-                    Minecraft.getInstance().getTextureManager().register(highlightTexture, dynamicTexture);
+                    Services.JOURNEYMAP.registerTexture(highlightTexture, highlightImage);
                     return Optional.of(highlightTexture);
                 }
             } catch (Throwable t) {

@@ -106,7 +106,7 @@ public class HUDSettingsScreen extends AutoScaledScreen {
     }
 
     @Override
-    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics) {
         if (Services.JOURNEYMAP.isMinimapEnabled()) {
             Services.JOURNEYMAP.drawMinimapPreview(graphics);
         }

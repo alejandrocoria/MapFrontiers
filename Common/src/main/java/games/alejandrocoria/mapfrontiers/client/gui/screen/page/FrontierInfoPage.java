@@ -714,15 +714,15 @@ public class FrontierInfoPage extends PageScreen {
     }
 
     @Override
-    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderScaledBackgroundScreen(graphics, mouseX, mouseY, partialTicks);
+    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics) {
+        super.renderScaledBackgroundScreen(graphics);
         if (colorInputs != null) {
-            colorInputs.renderTabbedBoxBackground(graphics, mouseX, mouseY, partialTicks);
+            colorInputs.renderTabbedBoxBackground(graphics);
         }
     }
 
     @Override
-    protected void renderScaledScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderScaledScreen(GuiGraphicsExtractor graphics) {
         if (frontier.getBannerRenderer().hasBanner()) {
             int previewAnchorY = sliderBannerRotation != null ? sliderBannerRotation.getY()
                     : buttonCollectionBanner != null ? buttonCollectionBanner.getY()
@@ -1041,7 +1041,7 @@ public class FrontierInfoPage extends PageScreen {
         textName2.setEditable(actions.canUpdate);
         buttonVisibility.active = actions.canUpdate;
         if (buttonPathStyle != null) {
-            buttonPathStyle.visible = hasPathStyle;
+            buttonPathStyle.setVisible(hasPathStyle);
             buttonPathStyle.active = actions.canUpdate && hasPathStyle;
         }
         colorInputs.setEditable(actions.canUpdate);
@@ -1050,14 +1050,16 @@ public class FrontierInfoPage extends PageScreen {
         buttonPaste.active = actions.canUpdate;
         buttonPasteOptions.active = actions.canUpdate;
         if (frontier.isSessionOnly()) {
-            buttonChangeToPersonalGlobal.visible = false;
+            buttonChangeToPersonalGlobal.setVisible(false);
         } else if (frontier.getPersonal()) {
-            buttonChangeToPersonalGlobal.visible = MapFrontiersClient.isModOnServer()
+            buttonChangeToPersonalGlobal.setVisible(
+                    MapFrontiersClient.isModOnServer()
                     && frontier.getOwner().equals(playerId)
                     && profile != null
-                    && profile.createFrontier == SettingsProfile.State.Enabled;
+                    && profile.createFrontier == SettingsProfile.State.Enabled
+            );
         } else {
-            buttonChangeToPersonalGlobal.visible = actions.canDelete;
+            buttonChangeToPersonalGlobal.setVisible(actions.canDelete);
         }
         buttonDelete.active = actions.canDelete;
         buttonBanner.active = actions.canUpdate;
@@ -1089,20 +1091,20 @@ public class FrontierInfoPage extends PageScreen {
         buttonPasteOptions.active = canPaste;
         buttonPasteOptions.setType(ClientConfig.PASTE_OPTIONS_VISIBLE.get() ? IconButton.Type.CollapseOptions : IconButton.Type.ExpandOptions);
         buttonPasteOptions.setTooltip(ClientConfig.PASTE_OPTIONS_VISIBLE.get() ? CLOSE_PASTE_TOOLTIP : OPEN_PASTE_TOOLTIP);
-        buttonPasteName.visible = showPasteOptions;
-        buttonPasteVisibility.visible = showPasteOptions;
+        buttonPasteName.setVisible(showPasteOptions);
+        buttonPasteVisibility.setVisible(showPasteOptions);
         if (buttonPastePathStyle != null) {
-            buttonPastePathStyle.visible = pathStyleOptionVisible;
+            buttonPastePathStyle.setVisible(pathStyleOptionVisible);
         }
-        buttonPasteColor.visible = showPasteOptions;
-        buttonPasteBanner.visible = showPasteOptions;
-        labelPasteName.visible = showPasteOptions;
-        labelPasteVisibility.visible = showPasteOptions;
+        buttonPasteColor.setVisible(showPasteOptions);
+        buttonPasteBanner.setVisible(showPasteOptions);
+        labelPasteName.setVisible(showPasteOptions);
+        labelPasteVisibility.setVisible(showPasteOptions);
         if (labelPastePathStyle != null) {
-            labelPastePathStyle.visible = pathStyleOptionVisible;
+            labelPastePathStyle.setVisible(pathStyleOptionVisible);
         }
-        labelPasteColor.visible = showPasteOptions;
-        labelPasteBanner.visible = showPasteOptions;
+        labelPasteColor.setVisible(showPasteOptions);
+        labelPasteBanner.setVisible(showPasteOptions);
     }
 
     private void refreshUndoRedoState() {

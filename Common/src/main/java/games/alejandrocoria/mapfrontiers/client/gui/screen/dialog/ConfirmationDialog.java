@@ -149,7 +149,7 @@ public class ConfirmationDialog extends AutoScaledScreen {
     }
 
     @Override
-    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderScaledBackgroundScreen(GuiGraphicsExtractor graphics) {
         drawCenteredBoxBackground(graphics);
     }
 }

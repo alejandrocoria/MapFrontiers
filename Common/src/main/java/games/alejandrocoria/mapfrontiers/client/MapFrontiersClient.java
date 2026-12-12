@@ -253,7 +253,7 @@ public class MapFrontiersClient {
         announcementActiveFrontiers.putAll(currentlyActiveFrontiers);
     }
 
-    private static void handleHudRender(GuiGraphicsExtractor graphics, float delta) {
+    private static void handleHudRender(GuiGraphicsExtractor graphics) {
         if (!isJourneyMapPluginAvailable()) {
             return;
         }
@@ -261,7 +261,7 @@ public class MapFrontiersClient {
         if (hud == null) {
             hud = new HUD();
         } else {
-            hud.drawInGameHUD(graphics, delta);
+            hud.drawInGameHUD(graphics);
         }
     }
 
