@@ -169,7 +169,7 @@ public class NewFrontierDefaultsDialog extends PanelDialog {
         return button;
     }
 
-    private void onColorPicked(int color, boolean dragging) {
+    private void onColorPicked(int color, boolean dragging, boolean releaseFromDragging) {
         if (dragging) {
             fixedColor = color | 0xFF000000;
             syncColorWidgets(fixedColor);

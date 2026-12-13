@@ -632,12 +632,12 @@ public class FrontierInfoPage extends PageScreen {
         ).display();
     }
 
-    private void onColorPicked(int color, boolean dragging) {
+    private void onColorPicked(int color, boolean dragging, boolean releaseFromDragging) {
         if (syncingWidgets) {
             return;
         }
 
-        if (color == frontier.getColor()) {
+        if (color == frontier.getColor() && !releaseFromDragging) {
             return;
         }
 
