@@ -23,7 +23,6 @@ import org.lwjgl.glfw.GLFW;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.awt.Color;
-import java.util.function.BiConsumer;
 
 @ParametersAreNonnullByDefault
 public class ColorPicker extends AbstractWidgetNoNarration {
@@ -95,12 +94,12 @@ public class ColorPicker extends AbstractWidgetNoNarration {
     private boolean hsGrabbed = false;
     private boolean vGrabbed = false;
     private FocusPart focusedPart = FocusPart.HS;
-    private final BiConsumer<Integer, Boolean> callbackColorUpdated;
+    private final OnColorUpdate onColorUpdate;
     private final IconButton randomButton;
 
-    public ColorPicker(int color, BiConsumer<Integer, Boolean> callbackColorUpdated) {
+    public ColorPicker(int color, OnColorUpdate onColorUpdate) {
         super(0, 0, WIDTH, HEIGHT, Component.empty());
-        this.callbackColorUpdated = callbackColorUpdated;
+        this.onColorUpdate = onColorUpdate;
         randomButton = new IconButton(IconButton.Type.Random, b -> applyRandomColor());
         randomButton.setTooltip(RANDOM_COLOR_TOOLTIP);
         randomButton.setX(getX() + RANDOM_BUTTON_X);
@@ -271,7 +270,7 @@ public class ColorPicker extends AbstractWidgetNoNarration {
             return;
         }
 
-        callbackColorUpdated.accept(color, false);
+        onColorUpdate.onColorUpdate(color, false, true);
         hsGrabbed = false;
         vGrabbed = false;
     }
@@ -340,7 +339,7 @@ public class ColorPicker extends AbstractWidgetNoNarration {
 
         color = Color.HSBtoRGB((float) hue, (float) sat, (float) lum);
         colorFullBrightness = Color.HSBtoRGB((float) hue, (float) sat, 1.f);
-        callbackColorUpdated.accept(color, dragging);
+        onColorUpdate.onColorUpdate(color, dragging, false);
     }
 
     private void applyFocusedSelection(boolean dragging) {
@@ -518,10 +517,15 @@ public class ColorPicker extends AbstractWidgetNoNarration {
 
     private void applyRandomColor() {
         setColor(ColorHelper.getRandomColor());
-        callbackColorUpdated.accept(color, false);
+        onColorUpdate.onColorUpdate(color, false, false);
     }
 
     private boolean isKeyboardFocused() {
         return isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
+    }
+
+
+    public interface OnColorUpdate {
+        void onColorUpdate(int color, boolean dragging, boolean releaseFromDragging);
     }
 }

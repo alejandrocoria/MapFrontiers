@@ -437,12 +437,12 @@ public class CollectionInfoPage extends PageScreen {
         }
     }
 
-    private void onColorPicked(int color, boolean dragging) {
+    private void onColorPicked(int color, boolean dragging, boolean releaseFromDragging) {
         if (syncingWidgets) {
             return;
         }
 
-        if (color != collection.getColor()) {
+        if (color != collection.getColor() || releaseFromDragging) {
             collection.setColor(color);
             syncColorWidgets(color);
         }
