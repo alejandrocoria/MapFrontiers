@@ -46,7 +46,8 @@ public class MapFrontiersClientForge extends MapFrontiersClient {
     }
 
     public static void onAddGuiOverlayLayers(AddGuiOverlayLayersEvent event) {
-        event.getLayeredDraw().add(Identifier.fromNamespaceAndPath(MapFrontiers.MODID, "hud"), ClientGlobalEvents::postHudRenderEvent);
+        event.getLayeredDraw().add(Identifier.fromNamespaceAndPath(MapFrontiers.MODID, "hud"),
+                (graphics, delta) -> ClientGlobalEvents.postHudRenderEvent(graphics));
     }
 
     public static void onClientConnectedToServer(ClientPlayerNetworkEvent.LoggingIn event) {

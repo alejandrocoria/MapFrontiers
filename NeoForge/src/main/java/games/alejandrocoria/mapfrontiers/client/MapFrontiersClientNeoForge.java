@@ -21,13 +21,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static net.neoforged.neoforge.client.gui.VanillaGuiLayers.EFFECTS;
+import static net.neoforged.neoforge.client.gui.VanillaHudLayers.EFFECTS;
 
 @ParametersAreNonnullByDefault
 public class MapFrontiersClientNeoForge extends MapFrontiersClient {
@@ -38,7 +38,7 @@ public class MapFrontiersClientNeoForge extends MapFrontiersClient {
         init();
         NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onClientTickPost);
-        NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onRenderGuiLayerPre);
+        NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onRenderHudLayerPre);
         NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onClientConnectedToServer);
         NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onClientDisconnectedFromServer);
         NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onMouseButtonPre);
@@ -59,7 +59,7 @@ public class MapFrontiersClientNeoForge extends MapFrontiersClient {
         }
     }
 
-    public static void onRenderGuiLayerPre(RenderGuiLayerEvent.Pre event) {
+    public static void onRenderHudLayerPre(RenderHudLayerEvent.Pre event) {
         if (EFFECTS.equals(event.getName())) {
             ClientGlobalEvents.postHudRenderEvent(event.getGuiGraphics());
         }

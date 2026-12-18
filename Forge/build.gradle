@@ -4,7 +4,7 @@ import net.darkhax.curseforgegradle.TaskPublishCurseForge
 plugins {
     id 'multiloader-loader'
     id 'idea'
-    id 'net.minecraftforge.gradle' version '[7.0.11,8.0)'
+    id 'net.minecraftforge.gradle' version '[7.0.41,8.0)'
     id 'net.darkhax.curseforgegradle' version '1.1.28'
     id "com.modrinth.minotaur" version "2.9.0"
 }
