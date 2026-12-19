@@ -15,6 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -44,6 +45,7 @@ public class MapFrontiersClientNeoForge extends MapFrontiersClient {
         NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onClientDisconnectedFromServer);
         NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onMouseButtonPre);
         NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onRegisterClientCommands);
+        NeoForge.EVENT_BUS.addListener(MapFrontiersClientNeoForge::onClientChat);
 
         MapFrontiersNeoForge.LOGGER.info("NeoForge clientSetup done");
     }
@@ -85,6 +87,13 @@ public class MapFrontiersClientNeoForge extends MapFrontiersClient {
         ClientCommandAccept.register(event.getDispatcher());
         if (ClientPacketDelivery.isDebugEnabled()) {
             ClientCommandPacketDebug.register(event.getDispatcher());
+        }
+    }
+
+    public static void onClientChat(ClientChatReceivedEvent event) {
+        boolean cancel = ChatFrontiers.receiveFrontierFromChat(event.getMessage(), event.getSender());
+        if (cancel) {
+            event.setCanceled(true);
         }
     }
 
