@@ -9,7 +9,6 @@ import games.alejandrocoria.mapfrontiers.client.event.ClientGlobalEvents;
 import games.alejandrocoria.mapfrontiers.client.network.ClientPacketDelivery;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
@@ -77,11 +76,7 @@ public class MapFrontiersClientForge extends MapFrontiersClient {
         }
     }
 
-    public static void onClientChat(ClientChatReceivedEvent event) {
-        boolean cancel = ChatFrontiers.receiveFrontierFromChat(event.getMessage(), event.getSender());
-        if (cancel) {
-            // Cannot be canceled
-            event.setMessage(Component.empty());
-        }
+    public static boolean onClientChat(ClientChatReceivedEvent event) {
+        return ChatFrontiers.receiveFrontierFromChat(event.getMessage(), event.getSender());
     }
 }
