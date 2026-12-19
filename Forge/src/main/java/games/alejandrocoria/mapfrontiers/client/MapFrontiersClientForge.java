@@ -81,8 +81,7 @@ public class MapFrontiersClientForge extends MapFrontiersClient {
     public static void onClientChat(ClientChatReceivedEvent event) {
         boolean cancel = ChatFrontiers.receiveFrontierFromChat(event.getMessage(), event.getSender());
         if (cancel) {
-            // Cannot be canceled
-            event.setMessage(Component.empty());
+            event.setCanceled(true);
         }
     }
 }
