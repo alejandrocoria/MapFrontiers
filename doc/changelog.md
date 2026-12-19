@@ -1,4 +1,5 @@
 **Beta 15:**
+* Added: Missing frontier chat sending feature to NeoForge.
 * Fixed: Dragging in the color picker does not sync correctly upon release.
 
 **Beta 14:**
