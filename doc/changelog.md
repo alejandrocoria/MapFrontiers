@@ -1,3 +1,6 @@
+**Beta 16:**
+* Fixed: Hover effects and tooltips could trigger at the wrong cursor position on automatically scaled screens.
+
 **Beta 15:**
 * Added: Missing frontier chat sending feature to NeoForge.
 * Fixed: Dragging in the color picker does not sync correctly upon release.

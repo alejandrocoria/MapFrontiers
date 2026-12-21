@@ -2,6 +2,7 @@ package games.alejandrocoria.mapfrontiers.client.gui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import games.alejandrocoria.mapfrontiers.client.gui.ColorConstants;
+import games.alejandrocoria.mapfrontiers.client.gui.GuiGraphicsMouseScale;
 import games.alejandrocoria.mapfrontiers.client.gui.LayoutConstants;
 import games.alejandrocoria.mapfrontiers.client.gui.component.button.SimpleButton;
 import games.alejandrocoria.mapfrontiers.client.util.ScreenHelper;
@@ -192,34 +193,40 @@ public abstract class AutoScaledScreen extends LayeredScreen {
 
     @Override
     protected final void renderPopupScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        mouseX = (int) (mouseX * scaleFactor);
-        mouseY = (int) (mouseY * scaleFactor);
-
-        if (scaleFactor != 1.f) {
+        float scale = scaleFactor;
+        GuiGraphicsMouseScale mouseScale = (GuiGraphicsMouseScale) graphics;
+        if (scale != 1.f) {
             graphics.pose().pushMatrix();
-            graphics.pose().scale(1.0f / scaleFactor, 1.0f / scaleFactor);
         }
 
-        if (title.getContents() != PlainTextContents.EMPTY) {
-            graphics.centeredText(font, title, this.actualWidth / 2, 12, ColorConstants.SCREEN_TITLE_TEXT);
-        }
-
-        renderScaledBackgroundScreen(graphics);
-
-        for (GuiEventListener child : children()) {
-            if (child instanceof Renderable renderable) {
-                renderable.extractRenderState(graphics);
+        float previousMouseScale = mouseScale.mapfrontiers$setMouseScale(scale);
+        try {
+            if (scale != 1.f) {
+                graphics.pose().scale(1.f / scale, 1.f / scale);
             }
-        }
 
-        renderScaledScreen(graphics);
+            if (title.getContents() != PlainTextContents.EMPTY) {
+                graphics.centeredText(font, title, this.actualWidth / 2, 12, ColorConstants.SCREEN_TITLE_TEXT);
+            }
 
-        if (minecraft.gui.screen() == this) {
-            graphics.extractDeferredElements();
-        }
+            renderScaledBackgroundScreen(graphics);
 
-        if (scaleFactor != 1.f) {
-            graphics.pose().popMatrix();
+            for (GuiEventListener child : children()) {
+                if (child instanceof Renderable renderable) {
+                    renderable.extractRenderState(graphics);
+                }
+            }
+
+            renderScaledScreen(graphics);
+
+            if (minecraft.gui.screen() == this) {
+                graphics.extractDeferredElements();
+            }
+        } finally {
+            mouseScale.mapfrontiers$setMouseScale(previousMouseScale);
+            if (scale != 1.f) {
+                graphics.pose().popMatrix();
+            }
         }
     }
 
