@@ -217,6 +217,7 @@
   "mapfrontiers.title_collection_info": "Информация о коллекции",
   "mapfrontiers.title_frontier_info": "Информация о границе",
   "mapfrontiers.title_mapfrontiers": "MapFrontiers",
+  "mapfrontiers.local_storage_pending": "Ожидание локальных данных.",
   "mapfrontiers.title_settings": "Настройки MapFrontiers",
   "mapfrontiers.title_shared_access": "Общий доступ",
 

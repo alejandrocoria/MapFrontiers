@@ -7,11 +7,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.Identifier;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.util.List;
 
 public interface IJourneyMapHelper {
     File getJMWorldDir(Minecraft client);
+    @Nullable String getWorldId();
+    @Nullable File getJMWorldDirForWorldId(Minecraft client, @Nullable String worldId);
     void fullscreenMapCenterOn(int x, int z);
     boolean isMinimapEnabled();
     void drawMinimapPreview(GuiGraphicsExtractor graphics);

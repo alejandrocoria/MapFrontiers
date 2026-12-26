@@ -8,6 +8,7 @@ import games.alejandrocoria.mapfrontiers.platform.services.IJourneyMapHelper;
 import journeymap.api.v2.client.display.Context;
 import journeymap.api.v2.client.display.MarkerOverlay;
 import journeymap.api.v2.client.display.PolygonOverlay;
+import journeymap.client.JourneymapClient;
 import journeymap.client.data.WorldData;
 import journeymap.client.io.FileHandler;
 import journeymap.client.io.ThemeLoader;
@@ -34,6 +35,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 
+import javax.annotation.Nullable;
 import java.awt.geom.Rectangle2D;
 import java.io.File;
 import java.util.ArrayList;
@@ -43,6 +45,16 @@ public class NeoForgeJourneyMapHelper implements IJourneyMapHelper {
     @Override
     public File getJMWorldDir(Minecraft client) {
         return FileHandler.getJMWorldDir(client);
+    }
+
+    @Override
+    public @Nullable String getWorldId() {
+        return JourneymapClient.getInstance().getCurrentWorldId();
+    }
+
+    @Override
+    public @Nullable File getJMWorldDirForWorldId(Minecraft client, @Nullable String worldId) {
+        return FileHandler.getJMWorldDirForWorldId(client, worldId);
     }
 
     @Override

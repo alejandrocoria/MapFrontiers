@@ -1,5 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.territory;
 
+import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.ClientCollectionRuntime;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.ClientLocalPersonalCollectionStore;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.CollectionScope;
@@ -31,29 +32,44 @@ public class ClientTerritorySyncService {
     private final ClientCollectionRuntime collectionRuntime;
     private final ClientLocalPersonalFrontierStore localPersonalStore;
     private final ClientLocalPersonalCollectionStore localPersonalCollectionStore;
-    private boolean localPersonalFrontiersLoaded = false;
-    private boolean localPersonalCollectionsLoaded = false;
+    private final boolean localServer;
+    private boolean localPersonalDataLoaded;
+    private boolean localPersonalDataDeferred;
 
     public ClientTerritorySyncService(ClientTerritoryRuntime runtime,
                                       FrontiersOverlayManager globalManager,
                                       FrontiersOverlayManager personalManager,
                                       ClientCollectionRuntime collectionRuntime,
                                       ClientLocalPersonalFrontierStore localPersonalStore,
-                                      ClientLocalPersonalCollectionStore localPersonalCollectionStore) {
+                                      ClientLocalPersonalCollectionStore localPersonalCollectionStore,
+                                      boolean localServer) {
         this.runtime = runtime;
         this.globalManager = globalManager;
         this.personalManager = personalManager;
         this.collectionRuntime = collectionRuntime;
         this.localPersonalStore = localPersonalStore;
         this.localPersonalCollectionStore = localPersonalCollectionStore;
+        this.localServer = localServer;
+    }
+
+    boolean isLocalPersonalDataLoaded() {
+        return localPersonalDataLoaded;
+    }
+
+    boolean isLocalPersonalDataDeferred() {
+        return localPersonalDataDeferred;
     }
 
     public void bootstrapLocalPersonalData() {
-        if (mc.isLocalServer() || (localPersonalFrontiersLoaded && localPersonalCollectionsLoaded)) {
+        if (localServer || localPersonalDataLoaded || localPersonalDataDeferred) {
             return;
         }
 
-        ensureLocalPersonalDataLoadedWithoutRebuild();
+        loadLocalPersonalDataAndRefresh();
+    }
+
+    void loadLocalPersonalDataAndRefresh() {
+        loadLocalPersonalData();
         replaceCollectionRuntimeFrontierIndexes();
     }
 
@@ -62,7 +78,14 @@ public class ClientTerritorySyncService {
                                     List<CollectionData> globalCollections,
                                     List<CollectionData> personalCollections) {
         runtime.getOperationService().clearPendingOptimisticUpdates();
-        ensureLocalPersonalDataLoadedWithoutRebuild();
+        if (!localServer && !localPersonalDataLoaded && !localPersonalDataDeferred) {
+            if (runtime.resolveLocalDirectory()) {
+                loadLocalPersonalData();
+            } else {
+                localPersonalDataDeferred = true;
+                MapFrontiers.LOGGER.info("Deferring local personal territory synchronization until reconnect because the server snapshot arrived before storage was available");
+            }
+        }
 
         List<CollectionData> persistentGlobalCollections = globalCollections.stream()
                 .filter(CollectionData::isPersistent)
@@ -72,7 +95,7 @@ public class ClientTerritorySyncService {
                 .toList();
 
         globalManager.replaceFrontiers(globalFrontiers);
-        if (mc.isLocalServer()) {
+        if (localServer) {
             collectionRuntime.replaceCollections(persistentGlobalCollections, persistentPersonalCollections);
             personalManager.replaceFrontiers(personalFrontiers);
             replaceCollectionRuntimeFrontierIndexes();
@@ -83,7 +106,7 @@ public class ClientTerritorySyncService {
         List<FrontierOverlay> existingLocalPersonal = personalManager.getAllFrontiers().values().stream()
                 .flatMap(List::stream)
                 .toList();
-        List<CollectionData> existingLocalPersonalCollections = currentPlayer == null
+        List<CollectionData> existingLocalPersonalCollections = currentPlayer == null || localPersonalDataDeferred
                 ? List.of()
                 : collectionRuntime.getCollections(CollectionScope.PERSONAL_PERSISTENT).stream()
                         .filter(collection -> collection.getOwner().equals(currentPlayer))
@@ -117,7 +140,7 @@ public class ClientTerritorySyncService {
                     continue;
                 }
 
-                if (!localFrontier.getOwner().equals(currentPlayer)) {
+                if (!localFrontier.getOwner().equals(currentPlayer) || (localPersonalDataDeferred && localFrontier.isPersistent())) {
                     localFrontiersToDiscard.add(localFrontier);
                 } else if (localFrontier.isPersistent()) {
                     localOnlyOwnedFrontiers.add(localFrontier);
@@ -145,25 +168,18 @@ public class ClientTerritorySyncService {
             PacketHandler.sendToServer(new PacketPersonalFrontier(frontier, runtime.getPlayerNameRepository()));
         }
         replaceCollectionRuntimeFrontierIndexes();
-        markOwnedPersonalDataDirty();
+        if (!localPersonalDataDeferred) {
+            markOwnedPersonalDataDirty();
+        }
     }
 
     public void close() {
-        localPersonalFrontiersLoaded = false;
-        localPersonalCollectionsLoaded = false;
+        localPersonalDataLoaded = false;
+        localPersonalDataDeferred = false;
         collectionRuntime.clear();
     }
 
-    private void ensureLocalPersonalDataLoadedWithoutRebuild() {
-        loadLocalPersonalFrontiersRaw();
-        loadLocalPersonalCollectionsRaw();
-    }
-
-    private void loadLocalPersonalFrontiersRaw() {
-        if (localPersonalFrontiersLoaded || mc.isLocalServer()) {
-            return;
-        }
-
+    private void loadLocalPersonalData() {
         for (FrontierData frontier : localPersonalStore.loadFrontiers()) {
             if (!frontier.isPersistent()) {
                 continue;
@@ -171,19 +187,11 @@ public class ClientTerritorySyncService {
             personalManager.addFrontier(frontier);
         }
 
-        localPersonalFrontiersLoaded = true;
-    }
-
-    private void loadLocalPersonalCollectionsRaw() {
-        if (localPersonalCollectionsLoaded || mc.isLocalServer()) {
-            return;
-        }
-
         for (CollectionData collection : localPersonalCollectionStore.loadCollections()) {
             collectionRuntime.onCollectionUpserted(collection);
         }
 
-        localPersonalCollectionsLoaded = true;
+        localPersonalDataLoaded = true;
     }
 
     private void replaceCollectionRuntimeFrontierIndexes() {
@@ -202,7 +210,7 @@ public class ClientTerritorySyncService {
     }
 
     private void markOwnedPersonalDataDirty() {
-        if (mc.isLocalServer() || mc.player == null) {
+        if (localServer || mc.player == null) {
             return;
         }
 

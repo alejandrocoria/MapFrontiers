@@ -1,3 +1,14 @@
+**Beta 17:**
+* Added: A notice when an action needs local storage that is still loading.
+* Added: Automatic migration of local personal frontiers and collections when JourneyMap switches to a world ID folder, with conflicting files archived for manual recovery.
+* Fixed: Local personal frontiers and collections from one server could appear on another when switching between servers without MapFrontiers.
+* Fixed: Recent changes to local personal frontiers and collections could be lost when disconnecting.
+* Fixed: Local personal data could be saved in a shared folder when JourneyMap's world folder was temporarily unavailable.
+* Fixed: Existing local personal frontiers and collections could be missing after reconnecting to a server that uses a JourneyMap world ID.
+
+**Beta 16:**
+* Fixed: Hover effects and tooltips could trigger at the wrong cursor position on automatically scaled screens.
+
 **Beta 15:**
 * Added: Missing frontier chat sending feature to NeoForge.
 * Fixed: Dragging in the color picker does not sync correctly upon release.

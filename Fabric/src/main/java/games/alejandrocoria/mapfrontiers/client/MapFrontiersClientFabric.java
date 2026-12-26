@@ -32,8 +32,11 @@ public class MapFrontiersClientFabric extends MapFrontiersClient implements Clie
         ClientTickEvents.START_CLIENT_TICK.register(ClientGlobalEvents::postClientTickEvent);
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientGlobalEvents.postPlayerTickEvent(client, client.player));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MapFrontiers.MODID, "hud"), ClientGlobalEvents::postHudRenderEvent);
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> runOnClientThread(client, ClientGlobalEvents::postClientConnectedEvent));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> runOnClientThread(client, ClientGlobalEvents::postClientDisconnectedEvent));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> runOnClientThread(client, () -> {
+            if (client.getConnection() == handler) {
+                ClientGlobalEvents.postClientConnectedEvent(handler.getConnection());
+            }
+        }));
         ScreenEvents.BEFORE_INIT.register((client, theScreen, scaledWidth, scaledHeight) -> {
             ScreenMouseEvents.beforeMouseRelease(theScreen).register((screen, event) -> ClientGlobalEvents.postMouseReleaseEvent(event.button()));
         });
