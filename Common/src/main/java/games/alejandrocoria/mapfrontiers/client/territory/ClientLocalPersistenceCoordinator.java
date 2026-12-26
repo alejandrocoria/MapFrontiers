@@ -1,5 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.territory;
 
+import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.ClientCollectionRuntime;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.ClientLocalPersonalCollectionStore;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.CollectionScope;
@@ -10,7 +11,6 @@ import games.alejandrocoria.mapfrontiers.common.identity.PlayerReferenceCollecto
 import games.alejandrocoria.mapfrontiers.common.territory.collection.CollectionData;
 import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierData;
 import games.alejandrocoria.mapfrontiers.common.util.DebouncedPersistenceController;
-import net.minecraft.client.Minecraft;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Collection;
@@ -21,22 +21,28 @@ import java.util.UUID;
 final class ClientLocalPersistenceCoordinator {
     private static final long LOCAL_PERSISTENCE_SAVE_DEBOUNCE_MS = 10_000L;
     private static final long LOCAL_PERSISTENCE_SAVE_MAX_DELAY_MS = 60_000L;
-    private static final Minecraft mc = Minecraft.getInstance();
 
     private final FrontiersOverlayManager personalManager;
     private final ClientCollectionRuntime collectionRuntime;
     private final ClientLocalPersonalFrontierStore localPersonalFrontierStore;
     private final ClientLocalPersonalCollectionStore localPersonalCollectionStore;
     private final DebouncedPersistenceController persistenceController;
+    private final PlayerId localPlayer;
+    private final boolean localServer;
+    private boolean lastSaveSucceeded = true;
 
     ClientLocalPersistenceCoordinator(FrontiersOverlayManager personalManager,
                                       ClientCollectionRuntime collectionRuntime,
                                       ClientLocalPersonalFrontierStore localPersonalFrontierStore,
-                                      ClientLocalPersonalCollectionStore localPersonalCollectionStore) {
+                                      ClientLocalPersonalCollectionStore localPersonalCollectionStore,
+                                      PlayerId localPlayer,
+                                      boolean localServer) {
         this.personalManager = personalManager;
         this.collectionRuntime = collectionRuntime;
         this.localPersonalFrontierStore = localPersonalFrontierStore;
         this.localPersonalCollectionStore = localPersonalCollectionStore;
+        this.localPlayer = localPlayer;
+        this.localServer = localServer;
         this.persistenceController = new DebouncedPersistenceController(
                 LOCAL_PERSISTENCE_SAVE_DEBOUNCE_MS,
                 LOCAL_PERSISTENCE_SAVE_MAX_DELAY_MS
@@ -44,23 +50,38 @@ final class ClientLocalPersistenceCoordinator {
     }
 
     void markDirty() {
-        persistenceController.markDirty(System.currentTimeMillis());
-    }
-
-    void tickPersistence() {
-        flushPendingScheduledLocalSave();
-    }
-
-    void flushOnClose() {
-        if (persistenceController.hasPendingChanges()) {
-            flushSnapshot();
-            persistenceController.markPersisted(System.currentTimeMillis());
+        if (!localServer) {
+            persistenceController.markDirty(System.currentTimeMillis());
         }
     }
 
-    void flushNow() {
-        flushSnapshot();
-        persistenceController.markPersisted(System.currentTimeMillis());
+    void tickPersistence(boolean ready) {
+        long now = System.currentTimeMillis();
+        if (ready && persistenceController.shouldFlushOnTick(now)) {
+            flushSnapshot(now);
+        }
+    }
+
+    boolean flushOnClose(boolean ready) {
+        if (!hasUnsavedChanges()) {
+            return true;
+        }
+        if (!ready) {
+            MapFrontiers.LOGGER.debug("Skipping pending local territory save because local synchronization is incomplete");
+            return false;
+        }
+        return flushSnapshot(System.currentTimeMillis());
+    }
+
+    boolean isUnused() {
+        return !hasUnsavedChanges()
+                && personalManager.getAllFrontiers().values().stream().allMatch(List::isEmpty)
+                && getPersistentPersonalCollections().isEmpty()
+                && collectionRuntime.getCollections(CollectionScope.PERSONAL_SESSION).isEmpty();
+    }
+
+    private boolean hasUnsavedChanges() {
+        return persistenceController.hasPendingChanges() || !lastSaveSucceeded;
     }
 
     void reset() {
@@ -68,33 +89,23 @@ final class ClientLocalPersistenceCoordinator {
     }
 
     void onPlayerNameChanged(PlayerId playerId) {
-        if (mc.isLocalServer() || mc.player == null) {
+        if (localServer) {
             return;
         }
 
-        PlayerId currentPlayer = new PlayerId(mc.player.getUUID());
         if (referencesPlayerInOwnedPersistentData(getAllPersonalFrontiers(), getPersistentPersonalCollections(),
-                currentPlayer, playerId)) {
+                localPlayer, playerId)) {
             markDirty();
         }
     }
 
-    private void flushPendingScheduledLocalSave() {
-        long now = System.currentTimeMillis();
-        if (persistenceController.shouldFlushOnTick(now)) {
-            flushSnapshot();
-            persistenceController.markPersisted(now);
-        }
-    }
-
-    private void flushSnapshot() {
-        if (mc.isLocalServer() || mc.player == null) {
-            return;
-        }
-
-        PlayerId currentPlayer = new PlayerId(mc.player.getUUID());
-        localPersonalFrontierStore.saveOwnedFrontierMirror(getPersistablePersonalFrontiers(), currentPlayer);
-        localPersonalCollectionStore.saveOwnedCollectionMirror(getPersistentPersonalCollections(), currentPlayer);
+    private boolean flushSnapshot(long now) {
+        boolean frontiersSaved = localPersonalFrontierStore.saveOwnedFrontierMirror(getPersistablePersonalFrontiers(), localPlayer);
+        boolean collectionsSaved = localPersonalCollectionStore.saveOwnedCollectionMirror(getPersistentPersonalCollections(), localPlayer);
+        // Keep the normal debounce after a failed tick and retry the full group on close.
+        persistenceController.markPersisted(now);
+        lastSaveSucceeded = frontiersSaved && collectionsSaved;
+        return lastSaveSucceeded;
     }
 
     static boolean referencesPlayerInOwnedPersistentData(Collection<? extends FrontierData> frontiers,
