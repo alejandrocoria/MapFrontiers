@@ -219,6 +219,7 @@
   "mapfrontiers.title_collection_info": "Collection info",
   "mapfrontiers.title_frontier_info": "Frontier info",
   "mapfrontiers.title_mapfrontiers": "MapFrontiers",
+  "mapfrontiers.local_storage_pending": "Waiting for local storage.",
   "mapfrontiers.title_settings": "MapFrontiers settings",
   "mapfrontiers.title_shared_access": "Shared access",
 

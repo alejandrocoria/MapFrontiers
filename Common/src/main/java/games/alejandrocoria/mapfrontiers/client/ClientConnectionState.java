@@ -1,6 +1,7 @@
 package games.alejandrocoria.mapfrontiers.client;
 
 import games.alejandrocoria.mapfrontiers.common.settings.SettingsProfile;
+import net.minecraft.network.Connection;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -14,6 +15,7 @@ public class ClientConnectionState {
         UPGRADED
     }
 
+    private @Nullable Connection connection;
     private boolean handshakeSent = false;
     private long handshakeNonce = 0L;
     private long handshakeStartedAtMs = 0L;
@@ -24,6 +26,25 @@ public class ClientConnectionState {
     private boolean initialTerritoriesSnapshotReceived = false;
     private boolean clientApiPublished = false;
     private @Nullable SettingsProfile settingsProfile;
+
+    public @Nullable Connection getConnection() {
+        return connection;
+    }
+
+    public void beginConnection(Connection connection) {
+        this.connection = connection;
+        restartHandshake();
+    }
+
+    public boolean endConnection(Connection connection) {
+        if (this.connection != connection) {
+            return false;
+        }
+
+        this.connection = null;
+        restartHandshake();
+        return true;
+    }
 
     public boolean isHandshakeSent() {
         return handshakeSent;

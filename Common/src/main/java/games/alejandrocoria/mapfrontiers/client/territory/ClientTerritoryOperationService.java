@@ -129,6 +129,10 @@ public class ClientTerritoryOperationService {
             return null;
         }
 
+        if (!checkLocalPersonalStorage(createSpec.getLifetime())) {
+            return null;
+        }
+
         FrontierData frontier = FrontierCreationFactory.createFrontier(createSpec);
         FrontierOverlay frontierOverlay = personalManager.addFrontier(frontier);
         collectionRuntime.onFrontierAdded(frontierOverlay);
@@ -214,6 +218,10 @@ public class ClientTerritoryOperationService {
             return;
         }
 
+        if (!checkLocalPersonalStorage(frontier.getLifetime())) {
+            return;
+        }
+
         FrontierOverlay deletedFrontier = personalManager.deleteFrontier(frontier.getDimension(), frontier.getId());
         if (deletedFrontier == null) {
             return;
@@ -246,6 +254,10 @@ public class ClientTerritoryOperationService {
 
         if (!frontier.getPersonal() || mc.player == null || !frontier.getOwner().equals(new PlayerId(mc.player.getUUID()))) {
             return FrontierChangeApplicationResult.rejected("Local frontier is not owned by the current player");
+        }
+
+        if (!checkLocalPersonalStorage(frontier.getLifetime())) {
+            return FrontierChangeApplicationResult.rejected("Local frontier storage is not ready");
         }
 
         WorldGeometry geometry = worldGeometry(frontier.getDimension(), change);
@@ -303,6 +315,10 @@ public class ClientTerritoryOperationService {
 
         if (!frontier.getPersonal() || mc.player == null || !frontier.getOwner().equals(new PlayerId(mc.player.getUUID()))) {
             return FrontierChangeApplicationResult.rejected("Local frontier is not owned by the current player");
+        }
+
+        if (!checkLocalPersonalStorage(frontier.getLifetime())) {
+            return FrontierChangeApplicationResult.rejected("Local frontier storage is not ready");
         }
 
         effectiveChange.setModifiedTime(new Date().getTime());
@@ -428,6 +444,9 @@ public class ClientTerritoryOperationService {
         CollectionData updatedCollection = new CollectionData(collection);
         ApiConverters.applyCollectionMutation(updatedCollection, mutation);
         boolean authoritativeUpdate = usesAuthoritativeCollectionMutationFlow(collection);
+        if (!authoritativeUpdate && !canMutateLocalCollection(collection)) {
+            return CollectionActionResult.rejected();
+        }
         submitCollectionUpdate(updatedCollection);
         if (authoritativeUpdate) {
             return CollectionActionResult.acceptedAsync(collectionId);
@@ -527,6 +546,9 @@ public class ClientTerritoryOperationService {
         }
 
         boolean authoritativeDelete = usesAuthoritativeMutationFlow(frontier);
+        if (!authoritativeDelete && !checkLocalPersonalStorage(frontier.getLifetime())) {
+            return FrontierActionResult.rejected();
+        }
         deleteFrontier(frontier);
         if (authoritativeDelete) {
             return FrontierActionResult.acceptedAsync(frontierId);
@@ -1364,7 +1386,21 @@ public class ClientTerritoryOperationService {
             return false;
         }
 
-        return collection.getPersonal() && collection.getOwner().equals(new PlayerId(mc.player.getUUID()));
+        return collection.getPersonal() && collection.getOwner().equals(new PlayerId(mc.player.getUUID()))
+                && checkLocalPersonalStorage(collection.getLifetime());
+    }
+
+    public boolean checkTerritoryCreation(TerritoryLifetime lifetime) {
+        return usesAuthoritativeCreateFlow(lifetime) || checkLocalPersonalStorage(lifetime);
+    }
+
+    private boolean checkLocalPersonalStorage(TerritoryLifetime lifetime) {
+        if (lifetime == TerritoryLifetime.SESSION_ONLY || runtime.isLocalPersonalDataReady()) {
+            return true;
+        }
+
+        MapFrontiersClient.showLocalStoragePending();
+        return false;
     }
 
     private static boolean usesAuthoritativeMutationFlow(FrontierData frontier) {
