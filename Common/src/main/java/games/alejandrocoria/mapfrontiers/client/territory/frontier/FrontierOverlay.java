@@ -501,6 +501,12 @@ public class FrontierOverlay extends FrontierData {
         editingActivationSuppressed = true;
     }
 
+    public void restoreInteractiveEditShape(FrontierChange.ShapeChange shape) {
+        applyShapeData(shape.getShape(), shape.getVertices(), shape.getChunks(), shape.getPoints());
+        hashDirty = true;
+        invalidateFromGeometry();
+    }
+
     boolean isInInteractiveEdit() {
         return editingActivationSuppressed;
     }

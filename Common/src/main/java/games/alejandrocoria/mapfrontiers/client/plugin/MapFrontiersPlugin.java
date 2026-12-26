@@ -9,6 +9,7 @@ import journeymap.api.v2.client.IClientPlugin;
 import journeymap.api.v2.client.event.FullscreenMapEvent;
 import journeymap.api.v2.client.fullscreen.ModPopupMenu;
 import journeymap.api.v2.client.fullscreen.ThemeButtonDisplay;
+import journeymap.api.v2.client.util.UIState;
 import journeymap.api.v2.common.Context;
 import journeymap.api.v2.common.JourneyMapPlugin;
 import journeymap.api.v2.common.event.ClientEventRegistry;
@@ -66,7 +67,7 @@ public class MapFrontiersPlugin implements IClientPlugin {
         });
 
         ClientEventRegistry.DISPLAY_UPDATE_EVENT.subscribe(MapFrontiers.MODID, (displayUpdateEvent) -> {
-            if (fullscreenMap == null) {
+            if (fullscreenMap == null || !MapFrontiersClient.hasActiveTerritorySession()) {
                 return;
             }
 
@@ -74,9 +75,18 @@ public class MapFrontiersPlugin implements IClientPlugin {
                 if (displayUpdateEvent.uiState.active) {
                     fullscreenMap.updateButtons();
                 } else {
-                    fullscreenMap.stopEditing();
-                    fullscreenMap.close();
+                    UIState current = jmAPI.getUIState(Context.UI.Fullscreen);
+                    if (current != null && current.active) {
+                        return;
+                    }
+
+                    FullscreenMap closingMap = fullscreenMap;
                     fullscreenMap = null;
+                    try {
+                        closingMap.stopEditing();
+                    } finally {
+                        closingMap.close();
+                    }
                 }
             }
         });
@@ -92,6 +102,10 @@ public class MapFrontiersPlugin implements IClientPlugin {
         });
 
         ClientGlobalEvents.subscribeAddonButtonDisplayEvent(MapFrontiersPlugin.class, (buttonDisplay) -> {
+            if (!MapFrontiersClient.hasActiveTerritorySession()) {
+                return;
+            }
+
             if (fullscreenMap == null) {
                 fullscreenMap = new FullscreenMap(jmAPI);
             }
@@ -113,5 +127,13 @@ public class MapFrontiersPlugin implements IClientPlugin {
 
     public static boolean isEditing() {
         return fullscreenMap != null && (fullscreenMap.isEditingVertices() || fullscreenMap.isEditingPaths() || fullscreenMap.isEditingChunks());
+    }
+
+    public static void closeSession() {
+        FullscreenMap closingMap = fullscreenMap;
+        fullscreenMap = null;
+        if (closingMap != null) {
+            closingMap.closeForDisconnect();
+        }
     }
 }

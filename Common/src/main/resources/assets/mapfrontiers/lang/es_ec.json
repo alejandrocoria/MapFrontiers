@@ -219,6 +219,7 @@
   "mapfrontiers.title_collection_info": "Información de colección",
   "mapfrontiers.title_frontier_info": "Información de frontera",
   "mapfrontiers.title_mapfrontiers": "MapFrontiers",
+  "mapfrontiers.local_storage_pending": "Esperando los datos locales.",
   "mapfrontiers.title_settings": "Opciones de MapFrontiers",
   "mapfrontiers.title_shared_access": "Acceso compartido",
 

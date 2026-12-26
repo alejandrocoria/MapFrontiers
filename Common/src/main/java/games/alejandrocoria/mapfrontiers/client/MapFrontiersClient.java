@@ -10,6 +10,7 @@ import games.alejandrocoria.mapfrontiers.client.gui.hud.HUD;
 import games.alejandrocoria.mapfrontiers.client.gui.screen.page.ModSettingsPage;
 import games.alejandrocoria.mapfrontiers.client.network.ClientPacketDelivery;
 import games.alejandrocoria.mapfrontiers.client.network.ClientRequestIdSequence;
+import games.alejandrocoria.mapfrontiers.client.plugin.MapFrontiersPlugin;
 import games.alejandrocoria.mapfrontiers.client.settings.ClientSettingsProfileEvents;
 import games.alejandrocoria.mapfrontiers.client.territory.ClientTerritoryOperationService;
 import games.alejandrocoria.mapfrontiers.client.territory.ClientTerritoryRuntime;
@@ -43,8 +44,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.toasts.Toast;
+import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
@@ -60,6 +66,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -122,16 +129,12 @@ public class MapFrontiersClient {
     }
 
     private static void handleClientTick(Minecraft client) {
-        if (client.level == null) {
+        if (!hasActiveTerritorySession()) {
             return;
         }
 
         handleWorldChange(client);
         ClientPacketDelivery.tick();
-
-        if (!isJourneyMapPluginAvailable()) {
-            return;
-        }
 
         processHandshake();
         updateOverlayManagers();
@@ -145,7 +148,7 @@ public class MapFrontiersClient {
 
         handleOpenSettingsKey();
 
-        if (!isJourneyMapPluginAvailable()) {
+        if (!hasActiveTerritorySession()) {
             return;
         }
 
@@ -174,7 +177,7 @@ public class MapFrontiersClient {
 
     private static void updateOverlayManagers() {
         ClientTerritoryRuntime runtime = requireTerritoryRuntime();
-        runtime.tickPersistence();
+        runtime.tickPersistence(canSaveLocalMirror(), connectionState.isModOnServer());
         runtime.processOverlayManagers();
     }
 
@@ -252,7 +255,7 @@ public class MapFrontiersClient {
     }
 
     private static void handleHudRender(GuiGraphics graphics, float delta) {
-        if (!isJourneyMapPluginAvailable()) {
+        if (!hasActiveTerritorySession()) {
             return;
         }
 
@@ -263,7 +266,13 @@ public class MapFrontiersClient {
         }
     }
 
-    private static void handleClientConnected() {
+    private static void handleClientConnected(Connection connection) {
+        Connection previous = connectionState.getConnection();
+        if (previous != null && previous != connection) {
+            endSession(previous, "replaced by a new connection");
+        }
+
+        connectionState.beginConnection(connection);
         ClientPacketDelivery.beginConnection();
 
         if (!isJourneyMapPluginAvailable()) {
@@ -274,21 +283,45 @@ public class MapFrontiersClient {
         }
 
         ensureTerritoryRuntime();
-        connectionState.restartHandshake();
 
-        MapFrontiers.LOGGER.info("Client world session started");
+        if (previous != connection) {
+            MapFrontiers.LOGGER.info("Client world session started");
+        }
+        MapFrontiers.LOGGER.debug("Client entered play on connection {}", System.identityHashCode(connection));
     }
 
-    private static void handleClientDisconnected() {
+    public static void disconnectActiveSession() {
+        Connection connection = connectionState.getConnection();
+        if (connection != null) {
+            ClientGlobalEvents.postClientDisconnectedEvent(connection);
+        }
+    }
+
+    private static void handleClientDisconnected(Connection connection) {
+        endSession(connection, "disconnected");
+    }
+
+    private static void endSession(Connection connection, String reason) {
+        boolean serverSyncReady = canSaveLocalMirror();
+        if (!connectionState.endConnection(connection)) {
+            return;
+        }
+
         ClientPacketDelivery.endConnection();
         requestIdSequence.reset();
 
         ClientTerritoryRuntime runtime = territoryRuntime;
         territoryRuntime = null;
 
+        try {
+            MapFrontiersPlugin.closeSession();
+        } catch (Throwable t) {
+            MapFrontiers.LOGGER.error("Failed to close the MapFrontiers fullscreen map", t);
+        }
+
         if (runtime != null) {
             try {
-                runtime.close();
+                runtime.close(serverSyncReady);
             } catch (Throwable t) {
                 MapFrontiers.LOGGER.error("Failed to close client frontier runtime", t);
             }
@@ -298,7 +331,6 @@ public class MapFrontiersClient {
             hud = null;
         }
 
-        connectionState.restartHandshake();
         lastClientLevel = null;
         clearFrontierActivationState();
         MapFrontiersAPIBootstrap.clearClientAPI();
@@ -306,6 +338,11 @@ public class MapFrontiersClient {
         ChatFrontiers.clear();
 
         MapFrontiers.LOGGER.info("Client world session ended");
+        MapFrontiers.LOGGER.debug("Closed client connection {}: {}", System.identityHashCode(connection), reason);
+    }
+
+    private static boolean canSaveLocalMirror() {
+        return !connectionState.isModOnServer() || connectionState.isInitialTerritoriesSnapshotReceived();
     }
 
     private static Component createAnnounceTitle(FrontierOverlay frontier) {
@@ -392,13 +429,20 @@ public class MapFrontiersClient {
         return jmAPI != null;
     }
 
+    public static boolean hasActiveTerritorySession() {
+        Minecraft client = Minecraft.getInstance();
+        ClientPacketListener listener = client.getConnection();
+        return jmAPI != null && client.level != null && listener != null
+                && listener.getConnection() == connectionState.getConnection();
+    }
+
     private static @Nullable ClientTerritoryRuntime ensureTerritoryRuntime() {
-        if (jmAPI == null) {
+        if (!hasActiveTerritorySession()) {
             return null;
         }
 
         if (territoryRuntime == null) {
-            territoryRuntime = new ClientTerritoryRuntime(jmAPI);
+            territoryRuntime = new ClientTerritoryRuntime(jmAPI, Objects.requireNonNull(connectionState.getConnection()));
             territoryRuntime.getCollectionEvents().subscribeCreated(MapFrontiersClient.class, collection -> refreshCollectionPresentation(collection.getId()));
             territoryRuntime.getCollectionEvents().subscribeUpdated(MapFrontiersClient.class, collection -> refreshCollectionPresentation(collection.getId()));
             territoryRuntime.getCollectionEvents().subscribeDeleted(MapFrontiersClient.class, collectionId -> {
@@ -416,7 +460,7 @@ public class MapFrontiersClient {
     private static ClientTerritoryRuntime requireTerritoryRuntime() {
         ClientTerritoryRuntime runtime = ensureTerritoryRuntime();
         if (runtime == null) {
-            throw new IllegalStateException("JourneyMap plugin is not available.");
+            throw new IllegalStateException("No active client territory session.");
         }
 
         return runtime;
@@ -595,6 +639,55 @@ public class MapFrontiersClient {
     public static CollectionUiStateStore getCollectionUiStateStore() {
         ClientTerritoryRuntime runtime = requireTerritoryRuntime();
         return runtime.getCollectionUiStateStore();
+    }
+
+    public static boolean checkLocalPreferencesReady() {
+        ClientTerritoryRuntime runtime = ensureTerritoryRuntime();
+        if (runtime != null && runtime.isLocalPreferencesReady()) {
+            return true;
+        }
+        showLocalStoragePending();
+        return false;
+    }
+
+    public static boolean canPruneCollectionUiState() {
+        return territoryRuntime != null && territoryRuntime.isLocalPersonalDataReady()
+                && connectionState.isHandshakeResolved() && canSaveLocalMirror();
+    }
+
+    public static void showLocalStoragePending() {
+        ToastComponent toasts = Minecraft.getInstance().getToasts();
+        Component title = Component.translatable("mapfrontiers.title_mapfrontiers");
+        Component message = Component.translatable("mapfrontiers.local_storage_pending");
+        LocalStoragePendingToast existing = toasts.getToast(LocalStoragePendingToast.class, Toast.NO_TOKEN);
+        if (existing == null) {
+            toasts.addToast(new LocalStoragePendingToast(title, message));
+        } else {
+            existing.toast.reset(title, message);
+        }
+    }
+
+    private static final class LocalStoragePendingToast implements Toast {
+        private final SystemToast toast;
+
+        private LocalStoragePendingToast(Component title, Component message) {
+            toast = new SystemToast(SystemToast.SystemToastIds.PERIODIC_NOTIFICATION, title, message);
+        }
+
+        @Override
+        public Visibility render(GuiGraphics graphics, ToastComponent toasts, long timeSinceVisible) {
+            return toast.render(graphics, toasts, timeSinceVisible);
+        }
+
+        @Override
+        public int width() {
+            return toast.width();
+        }
+
+        @Override
+        public int height() {
+            return toast.height();
+        }
     }
 
     public static CollectionLocalOverrides getCollectionLocalOverrides() {

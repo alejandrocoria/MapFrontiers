@@ -51,7 +51,7 @@ public final class NbtFileHelper {
         }
     }
 
-    public static void saveCompressedNbtSafely(File folder, String filename, CompoundTag nbt) {
+    public static boolean saveCompressedNbtSafely(File folder, String filename, CompoundTag nbt) {
         Path filePath = folder.toPath().resolve(filename);
         Path tempPath = filePath.resolveSibling(filename + ".tmp");
         Path oldFilePath = filePath.resolveSibling(filename + "_old");
@@ -76,8 +76,10 @@ public final class NbtFileHelper {
             } catch (IOException e) {
                 Files.move(tempPath, filePath, StandardCopyOption.REPLACE_EXISTING);
             }
+            return true;
         } catch (Exception e) {
             MapFrontiers.LOGGER.error("Failed to save file {}", filePath, e);
+            return false;
         }
     }
 
@@ -111,7 +113,7 @@ public final class NbtFileHelper {
         return conflictDir;
     }
 
-    private static String[] relatedFilenames(String filename) {
+    public static String[] relatedFilenames(String filename) {
         String[] filenames = new String[12];
         filenames[0] = filename;
         filenames[1] = filename + "_old";
