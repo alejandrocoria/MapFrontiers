@@ -1,9 +1,7 @@
 package games.alejandrocoria.mapfrontiers.client.territory.collection;
 
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
-import games.alejandrocoria.mapfrontiers.client.territory.ClientMapFrontiersStorageHelper;
 import games.alejandrocoria.mapfrontiers.common.util.NbtFileHelper;
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -23,8 +21,8 @@ public class CollectionUiStateStore {
     private final Set<String> collapsedRows = new HashSet<>();
     private File modDir;
 
-    public CollectionUiStateStore() {
-        loadData();
+    public boolean isLoaded() {
+        return modDir != null;
     }
 
     public boolean isCollapsed(String rowId) {
@@ -32,6 +30,10 @@ public class CollectionUiStateStore {
     }
 
     public void setCollapsed(String rowId, boolean collapsed) {
+        if (!isLoaded()) {
+            return;
+        }
+
         boolean changed;
         if (collapsed) {
             changed = collapsedRows.add(rowId);
@@ -45,19 +47,15 @@ public class CollectionUiStateStore {
     }
 
     public void prune(Collection<String> validRowIds) {
-        if (collapsedRows.retainAll(validRowIds)) {
+        if (isLoaded() && collapsedRows.retainAll(validRowIds)) {
             saveData();
         }
     }
 
-    private void loadData() {
+    public void load(File directory) {
+        modDir = directory;
+        collapsedRows.clear();
         try {
-            Minecraft client = Minecraft.getInstance();
-            modDir = ClientMapFrontiersStorageHelper.resolvePreferredModDir(client);
-            if (client.isLocalServer() && client.getSingleplayerServer() == null) {
-                MapFrontiers.LOGGER.warn("Singleplayer server unavailable while resolving {} storage. Falling back to JourneyMap directory.", FILENAME);
-            }
-
             CompoundTag nbt = loadFile(FILENAME);
             if (!nbt.isEmpty() && readFromNBT(nbt)) {
                 NbtFileHelper.createBackup(modDir, FILENAME);

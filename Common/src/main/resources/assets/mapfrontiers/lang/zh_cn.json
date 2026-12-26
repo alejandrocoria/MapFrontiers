@@ -217,6 +217,7 @@
   "mapfrontiers.title_collection_info": "集合详情",
   "mapfrontiers.title_frontier_info": "领地详情",
   "mapfrontiers.title_mapfrontiers": "MapFrontiers",
+  "mapfrontiers.local_storage_pending": "正在等待本地数据。",
   "mapfrontiers.title_settings": "MapFrontiers 设置",
   "mapfrontiers.title_shared_access": "共享访问",
 

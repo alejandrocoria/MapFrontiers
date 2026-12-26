@@ -1,7 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.territory.frontier;
 
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
-import games.alejandrocoria.mapfrontiers.client.territory.ClientMapFrontiersStorageHelper;
 import games.alejandrocoria.mapfrontiers.common.identity.PlayerId;
 import games.alejandrocoria.mapfrontiers.common.identity.PlayerNameRepository;
 import games.alejandrocoria.mapfrontiers.common.identity.nbt.PlayerReferenceNbtReadContext;
@@ -9,12 +8,12 @@ import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierData;
 import games.alejandrocoria.mapfrontiers.common.util.InvalidNbtFormatException;
 import games.alejandrocoria.mapfrontiers.common.util.NbtFileHelper;
 import games.alejandrocoria.mapfrontiers.common.util.NbtReadHelper;
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.File;
 import java.io.FileInputStream;
@@ -24,26 +23,31 @@ import java.util.List;
 
 @ParametersAreNonnullByDefault
 public class ClientLocalPersonalFrontierStore {
+    public static final String FILENAME = "personal_frontiers.dat";
     private final PlayerNameRepository playerNames;
     private final PlayerReferenceNbtReadContext playerReferenceReadContext;
-    private File modDir;
+    private @Nullable File modDir;
 
-    public ClientLocalPersonalFrontierStore(PlayerNameRepository playerNames) {
+    public ClientLocalPersonalFrontierStore(PlayerNameRepository playerNames, @Nullable File modDir) {
         this.playerNames = playerNames;
+        this.modDir = modDir;
         playerReferenceReadContext = PlayerReferenceNbtReadContext.uuidOnly(playerNames);
     }
 
+    public void bindDirectory(@Nullable File directory) {
+        modDir = directory;
+    }
+
     public List<FrontierData> loadFrontiers() {
-        ensureDirectory();
         List<FrontierData> frontiers = new ArrayList<>();
         if (modDir == null) {
             return frontiers;
         }
 
-        CompoundTag nbtFrontiers = loadFile("personal_frontiers.dat");
+        CompoundTag nbtFrontiers = loadFile(FILENAME);
         if (!nbtFrontiers.isEmpty()) {
             if (readFromNBT(nbtFrontiers, frontiers)) {
-                NbtFileHelper.createBackup(modDir, "personal_frontiers.dat");
+                NbtFileHelper.createBackup(modDir, FILENAME);
                 saveFrontiers(frontiers);
             }
         }
@@ -51,10 +55,9 @@ public class ClientLocalPersonalFrontierStore {
         return frontiers;
     }
 
-    public void saveFrontiers(Collection<? extends FrontierData> frontiers) {
-        ensureDirectory();
+    public boolean saveFrontiers(Collection<? extends FrontierData> frontiers) {
         if (modDir == null) {
-            return;
+            return false;
         }
 
         List<? extends FrontierData> persistentPersonalFrontiers = frontiers.stream()
@@ -63,11 +66,11 @@ public class ClientLocalPersonalFrontierStore {
 
         CompoundTag nbtFrontiers = new CompoundTag();
         writeToNBT(nbtFrontiers, persistentPersonalFrontiers);
-        saveFile("personal_frontiers.dat", nbtFrontiers);
+        return NbtFileHelper.saveCompressedNbtSafely(modDir, FILENAME, nbtFrontiers);
     }
 
-    public void saveOwnedFrontierMirror(Collection<? extends FrontierData> frontiers, PlayerId currentPlayer) {
-        saveFrontiers(frontiers.stream()
+    public boolean saveOwnedFrontierMirror(Collection<? extends FrontierData> frontiers, PlayerId currentPlayer) {
+        return saveFrontiers(frontiers.stream()
                 .filter(ClientLocalPersonalFrontierStore::shouldPersist)
                 .filter(frontier -> frontier.getOwner().equals(currentPlayer))
                 .toList());
@@ -137,18 +140,6 @@ public class ClientLocalPersonalFrontierStore {
         }
     }
 
-    private void ensureDirectory() {
-        if (modDir != null || Minecraft.getInstance().isLocalServer()) {
-            return;
-        }
-
-        try {
-            modDir = ClientMapFrontiersStorageHelper.resolveJourneyMapModDir(Minecraft.getInstance());
-        } catch (Exception e) {
-            MapFrontiers.LOGGER.error(e.getMessage(), e);
-        }
-    }
-
     private CompoundTag loadFile(String filename) {
         File file = new File(modDir, filename);
         if (file.exists()) {
@@ -160,10 +151,6 @@ public class ClientLocalPersonalFrontierStore {
         }
 
         return new CompoundTag();
-    }
-
-    private void saveFile(String filename, CompoundTag nbt) {
-        NbtFileHelper.saveCompressedNbtSafely(modDir, filename, nbt);
     }
 
     private static boolean shouldPersist(FrontierData frontier) {

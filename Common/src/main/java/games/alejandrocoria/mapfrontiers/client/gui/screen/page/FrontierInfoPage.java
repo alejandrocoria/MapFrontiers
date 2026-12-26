@@ -581,6 +581,10 @@ public class FrontierInfoPage extends PageScreen {
     }
 
     private void onVisibilityOverrideButtonPressed() {
+        if (!MapFrontiersClient.checkLocalPreferencesReady()) {
+            return;
+        }
+
         Pair<FrontierVisibilityData, FrontierVisibilityMask> override = MapFrontiersClient.getLocalOverrides().getVisibility(frontier.getId());
         FrontierVisibilityData baseVisibilityData = FrontierLocalOverrides.resolveVisibility(frontier.getVisibilityData(), override);
         FrontierVisibilityMask initialVisibilityMask = new FrontierVisibilityMask(override.second());

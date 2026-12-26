@@ -1,7 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.territory.collection;
 
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
-import games.alejandrocoria.mapfrontiers.client.territory.ClientMapFrontiersStorageHelper;
 import games.alejandrocoria.mapfrontiers.common.identity.PlayerId;
 import games.alejandrocoria.mapfrontiers.common.identity.PlayerNameRepository;
 import games.alejandrocoria.mapfrontiers.common.identity.nbt.PlayerReferenceNbtReadContext;
@@ -9,12 +8,12 @@ import games.alejandrocoria.mapfrontiers.common.territory.collection.CollectionD
 import games.alejandrocoria.mapfrontiers.common.util.InvalidNbtFormatException;
 import games.alejandrocoria.mapfrontiers.common.util.NbtFileHelper;
 import games.alejandrocoria.mapfrontiers.common.util.NbtReadHelper;
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.File;
 import java.io.FileInputStream;
@@ -24,26 +23,31 @@ import java.util.List;
 
 @ParametersAreNonnullByDefault
 public class ClientLocalPersonalCollectionStore {
+    public static final String FILENAME = "personal_collections.dat";
     private final PlayerNameRepository playerNames;
     private final PlayerReferenceNbtReadContext playerReferenceReadContext;
-    private File modDir;
+    private @Nullable File modDir;
 
-    public ClientLocalPersonalCollectionStore(PlayerNameRepository playerNames) {
+    public ClientLocalPersonalCollectionStore(PlayerNameRepository playerNames, @Nullable File modDir) {
         this.playerNames = playerNames;
+        this.modDir = modDir;
         playerReferenceReadContext = PlayerReferenceNbtReadContext.uuidOnly(playerNames);
     }
 
+    public void bindDirectory(@Nullable File directory) {
+        modDir = directory;
+    }
+
     public List<CollectionData> loadCollections() {
-        ensureDirectory();
         List<CollectionData> collections = new ArrayList<>();
         if (modDir == null) {
             return collections;
         }
 
-        CompoundTag nbtCollections = loadFile("personal_collections.dat");
+        CompoundTag nbtCollections = loadFile(FILENAME);
         if (!nbtCollections.isEmpty()) {
             if (readFromNBT(nbtCollections, collections)) {
-                NbtFileHelper.createBackup(modDir, "personal_collections.dat");
+                NbtFileHelper.createBackup(modDir, FILENAME);
                 saveCollections(collections);
             }
         }
@@ -51,10 +55,9 @@ public class ClientLocalPersonalCollectionStore {
         return collections;
     }
 
-    public void saveCollections(Collection<? extends CollectionData> collections) {
-        ensureDirectory();
+    public boolean saveCollections(Collection<? extends CollectionData> collections) {
         if (modDir == null) {
-            return;
+            return false;
         }
 
         List<? extends CollectionData> persistentPersonalCollections = collections.stream()
@@ -63,11 +66,11 @@ public class ClientLocalPersonalCollectionStore {
 
         CompoundTag nbtCollections = new CompoundTag();
         writeToNBT(nbtCollections, persistentPersonalCollections);
-        saveFile("personal_collections.dat", nbtCollections);
+        return NbtFileHelper.saveCompressedNbtSafely(modDir, FILENAME, nbtCollections);
     }
 
-    public void saveOwnedCollectionMirror(Collection<? extends CollectionData> collections, PlayerId currentPlayer) {
-        saveCollections(collections.stream()
+    public boolean saveOwnedCollectionMirror(Collection<? extends CollectionData> collections, PlayerId currentPlayer) {
+        return saveCollections(collections.stream()
                 .filter(ClientLocalPersonalCollectionStore::shouldPersist)
                 .filter(collection -> collection.getOwner().equals(currentPlayer))
                 .toList());
@@ -137,18 +140,6 @@ public class ClientLocalPersonalCollectionStore {
         }
     }
 
-    private void ensureDirectory() {
-        if (modDir != null || Minecraft.getInstance().isLocalServer()) {
-            return;
-        }
-
-        try {
-            modDir = ClientMapFrontiersStorageHelper.resolveJourneyMapModDir(Minecraft.getInstance());
-        } catch (Exception e) {
-            MapFrontiers.LOGGER.error(e.getMessage(), e);
-        }
-    }
-
     private CompoundTag loadFile(String filename) {
         File file = new File(modDir, filename);
         if (file.exists()) {
@@ -160,10 +151,6 @@ public class ClientLocalPersonalCollectionStore {
         }
 
         return new CompoundTag();
-    }
-
-    private void saveFile(String filename, CompoundTag nbt) {
-        NbtFileHelper.saveCompressedNbtSafely(modDir, filename, nbt);
     }
 
     private static boolean shouldPersist(CollectionData collection) {

@@ -9,6 +9,7 @@ import games.alejandrocoria.mapfrontiers.client.event.ClientGlobalEvents;
 import games.alejandrocoria.mapfrontiers.client.network.ClientPacketDelivery;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.Connection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
@@ -50,11 +51,14 @@ public class MapFrontiersClientForge extends MapFrontiersClient {
     }
 
     public static void onClientConnectedToServer(ClientPlayerNetworkEvent.LoggingIn event) {
-        ClientGlobalEvents.postClientConnectedEvent();
+        ClientGlobalEvents.postClientConnectedEvent(event.getConnection());
     }
 
     public static void onClientDisconnectedFromServer(ClientPlayerNetworkEvent.LoggingOut event) {
-        ClientGlobalEvents.postClientDisconnectedEvent();
+        Connection connection = event.getConnection();
+        if (connection != null) {
+            ClientGlobalEvents.postClientDisconnectedEvent(connection);
+        }
     }
 
     public static void onMouseButtonPre(InputEvent.MouseButton.Pre event) {

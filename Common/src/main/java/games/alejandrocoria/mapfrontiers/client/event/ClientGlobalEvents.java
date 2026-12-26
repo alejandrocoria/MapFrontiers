@@ -4,6 +4,7 @@ import journeymap.api.v2.client.fullscreen.ModPopupMenu;
 import journeymap.api.v2.client.fullscreen.ThemeButtonDisplay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.Connection;
 import net.minecraft.world.entity.player.Player;
 
 import javax.annotation.Nullable;
@@ -19,8 +20,8 @@ public class ClientGlobalEvents {
     private static final Map<Object, Consumer<Minecraft>> clientTickEventMap = new HashMap<>();
     private static final Map<Object, BiConsumer<Minecraft, Player>> playerTickEventMap = new HashMap<>();
     private static final Map<Object, Consumer<GuiGraphicsExtractor>> hudRenderEventMap = new HashMap<>();
-    private static final Map<Object, Runnable> clientConnectedEventMap = new HashMap<>();
-    private static final Map<Object, Runnable> clientDisconnectedEventMap = new HashMap<>();
+    private static final Map<Object, Consumer<Connection>> clientConnectedEventMap = new HashMap<>();
+    private static final Map<Object, Consumer<Connection>> clientDisconnectedEventMap = new HashMap<>();
     private static final Map<Object, Consumer<Integer>> mouseReleaseEventMap = new HashMap<>();
 
     // JourneyMap events
@@ -43,11 +44,11 @@ public class ClientGlobalEvents {
         hudRenderEventMap.put(object, callback);
     }
 
-    public static void subscribeClientConnectedEvent(Object object, Runnable callback) {
+    public static void subscribeClientConnectedEvent(Object object, Consumer<Connection> callback) {
         clientConnectedEventMap.put(object, callback);
     }
 
-    public static void subscribeClientDisconnectedEvent(Object object, Runnable callback) {
+    public static void subscribeClientDisconnectedEvent(Object object, Consumer<Connection> callback) {
         clientDisconnectedEventMap.put(object, callback);
     }
 
@@ -106,15 +107,15 @@ public class ClientGlobalEvents {
         }
     }
 
-    public static void postClientConnectedEvent() {
-        for (Runnable callback : clientConnectedEventMap.values()) {
-            callback.run();
+    public static void postClientConnectedEvent(Connection connection) {
+        for (Consumer<Connection> callback : clientConnectedEventMap.values()) {
+            callback.accept(connection);
         }
     }
 
-    public static void postClientDisconnectedEvent() {
-        for (Runnable callback : clientDisconnectedEventMap.values()) {
-            callback.run();
+    public static void postClientDisconnectedEvent(Connection connection) {
+        for (Consumer<Connection> callback : clientDisconnectedEventMap.values()) {
+            callback.accept(connection);
         }
     }
 
