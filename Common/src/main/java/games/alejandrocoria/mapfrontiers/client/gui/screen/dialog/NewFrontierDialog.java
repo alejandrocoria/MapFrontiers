@@ -204,6 +204,11 @@ public class NewFrontierDialog extends PanelDialog {
         labelSizeInfo = mainLayout.addChild(new StringWidget(SIZE_INFO_LABEL, font).setColor(ColorConstants.NEW_FRONTIER_DETAILS_TEXT), 5, 0, 1, 2, centerColumnSettings);
 
         addConfirmButton(CREATE_LABEL, (b) -> {
+            TerritoryLifetime lifetime = frontierLifetime == null ? TerritoryLifetime.PERSISTENT : frontierLifetime;
+            if (!MapFrontiersClient.getOperationService().checkTerritoryCreation(lifetime)) {
+                return;
+            }
+
             boolean personal = resolvePersonalSelection();
             AfterCreatingFrontier afterCreate = ClientConfig.AFTER_CREATING_FRONTIER.get();
             resultHandler.beforeCreate(this, afterCreate);

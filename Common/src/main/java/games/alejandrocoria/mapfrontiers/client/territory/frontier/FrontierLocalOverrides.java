@@ -1,7 +1,6 @@
 package games.alejandrocoria.mapfrontiers.client.territory.frontier;
 
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
-import games.alejandrocoria.mapfrontiers.client.territory.ClientMapFrontiersStorageHelper;
 import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierVisibilityData;
 import games.alejandrocoria.mapfrontiers.common.territory.frontier.FrontierVisibilityMask;
 import games.alejandrocoria.mapfrontiers.common.util.InvalidNbtFormatException;
@@ -9,12 +8,12 @@ import games.alejandrocoria.mapfrontiers.common.util.NbtCompat;
 import games.alejandrocoria.mapfrontiers.common.util.NbtFileHelper;
 import games.alejandrocoria.mapfrontiers.common.util.NbtReadHelper;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.FileInputStream;
 import java.util.HashMap;
@@ -28,10 +27,6 @@ public class FrontierLocalOverrides {
     private final Map<UUID, Pair<FrontierVisibilityData, FrontierVisibilityMask>> overrides = new HashMap<>();
     private File ModDir;
 
-    public FrontierLocalOverrides() {
-        loadData();
-    }
-
     public Pair<FrontierVisibilityData, FrontierVisibilityMask> getVisibility(UUID id) {
         var override = overrides.get(id);
         if (override == null) {
@@ -41,6 +36,10 @@ public class FrontierLocalOverrides {
     }
 
     public void setVisibility(UUID id, Pair<FrontierVisibilityData, FrontierVisibilityMask> visibility) {
+        if (ModDir == null) {
+            return;
+        }
+
         if (visibility.second().hasAny()) {
             overrides.put(id, visibility);
         } else {
@@ -121,19 +120,12 @@ public class FrontierLocalOverrides {
         nbt.putInt("Version", FRONTIER_OVERRIDES_DATA_VERSION);
     }
 
-    private void loadData() {
+    public void load(File directory, @Nullable File legacyDirectory) {
+        ModDir = directory;
+        overrides.clear();
         try {
-            Minecraft client = Minecraft.getInstance();
-            File journeyMapModDir = ClientMapFrontiersStorageHelper.resolveJourneyMapModDir(client);
-            File singleplayerModDir = ClientMapFrontiersStorageHelper.resolveSingleplayerModDir(client);
-            if (singleplayerModDir != null) {
-                ModDir = singleplayerModDir;
-                migrateSingleplayerData(journeyMapModDir, singleplayerModDir);
-            } else {
-                if (client.isLocalServer()) {
-                    MapFrontiers.LOGGER.warn("Singleplayer server unavailable while resolving {} storage. Falling back to JourneyMap directory.", FILENAME);
-                }
-                ModDir = journeyMapModDir;
+            if (legacyDirectory != null && !legacyDirectory.equals(directory)) {
+                migrateSingleplayerData(legacyDirectory, directory);
             }
 
             CompoundTag nbtFrontiers = loadFile(FILENAME);

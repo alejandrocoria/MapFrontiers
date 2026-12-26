@@ -12,7 +12,10 @@ import games.alejandrocoria.mapfrontiers.client.gui.screen.dialog.NewFrontierDia
 import games.alejandrocoria.mapfrontiers.client.gui.screen.page.CollectionInfoPage;
 import games.alejandrocoria.mapfrontiers.client.gui.screen.page.FrontierInfoPage;
 import games.alejandrocoria.mapfrontiers.client.gui.screen.page.TerritoryListPage;
+import games.alejandrocoria.mapfrontiers.client.settings.ClientSettingsProfileEvents;
+import games.alejandrocoria.mapfrontiers.client.territory.collection.ClientCollectionEvents;
 import games.alejandrocoria.mapfrontiers.client.territory.collection.CollectionLocalOverrides;
+import games.alejandrocoria.mapfrontiers.client.territory.frontier.ClientFrontierEvents;
 import games.alejandrocoria.mapfrontiers.client.territory.frontier.FrontierOverlay;
 import games.alejandrocoria.mapfrontiers.client.util.ScreenHelper;
 import games.alejandrocoria.mapfrontiers.common.identity.PlayerId;
@@ -65,6 +68,9 @@ public class FullscreenMap {
     }
 
     private final IClientAPI jmAPI;
+    private final ClientFrontierEvents frontierEvents;
+    private final ClientCollectionEvents collectionEvents;
+    private final ClientSettingsProfileEvents settingsProfileEvents;
 
     private FrontierOverlay frontierHighlighted;
     private @Nullable CollectionData selectedCollection;
@@ -80,6 +86,7 @@ public class FullscreenMap {
     private boolean editing = false;
     private boolean shapeDirty = false;
     private long editingBaseSyncHash;
+    private @Nullable FrontierChange.ShapeChange editingOriginalShape;
     private boolean relocating = false;
     private BlockPos relocatingPrevPos;
     private @Nullable PointDragState editableDrag;
@@ -88,8 +95,11 @@ public class FullscreenMap {
 
     public FullscreenMap(IClientAPI jmAPI) {
         this.jmAPI = jmAPI;
+        frontierEvents = MapFrontiersClient.getFrontierEvents();
+        collectionEvents = MapFrontiersClient.getCollectionEvents();
+        settingsProfileEvents = MapFrontiersClient.getSettingsProfileEvents();
 
-        MapFrontiersClient.getFrontierEvents().subscribeDeleted(this, frontierID -> {
+        frontierEvents.subscribeDeleted(this, frontierID -> {
             if (frontierHighlighted != null && frontierHighlighted.getId().equals(frontierID)) {
                 cancelEditing();
                 clearSelection();
@@ -100,7 +110,7 @@ public class FullscreenMap {
             }
         });
 
-        MapFrontiersClient.getFrontierEvents().subscribeUpdated(this, (frontierOverlay, playerID) -> {
+        frontierEvents.subscribeUpdated(this, (frontierOverlay, playerID) -> {
             if (frontierHighlighted != null && frontierHighlighted.getId().equals(frontierOverlay.getId())) {
                 cancelEditing();
                 frontierHighlighted = frontierOverlay;
@@ -112,20 +122,20 @@ public class FullscreenMap {
             }
         });
 
-        MapFrontiersClient.getCollectionEvents().subscribeDeleted(this, collectionId -> {
+        collectionEvents.subscribeDeleted(this, collectionId -> {
             if (selectedCollection != null && selectedCollection.getId().equals(collectionId)) {
                 clearSelection();
                 updateButtons();
             }
         });
 
-        MapFrontiersClient.getCollectionEvents().subscribeUpdated(this, collection -> {
+        collectionEvents.subscribeUpdated(this, collection -> {
             if (selectedCollection != null && selectedCollection.getId().equals(collection.getId())) {
                 selectCollection(collection);
             }
         });
 
-        MapFrontiersClient.getSettingsProfileEvents().subscribeUpdated(this, profile -> {
+        settingsProfileEvents.subscribeUpdated(this, profile -> {
             updateButtons();
         });
 
@@ -149,9 +159,23 @@ public class FullscreenMap {
 
     public void close() {
         clearSelection();
-        MapFrontiersClient.getFrontierEvents().unsubscribe(this);
-        MapFrontiersClient.getCollectionEvents().unsubscribe(this);
-        MapFrontiersClient.getSettingsProfileEvents().unsubscribe(this);
+        unsubscribeEvents();
+    }
+
+    public void closeForDisconnect() {
+        unsubscribeEvents();
+        if (editing) {
+            if (shapeDirty && editingOriginalShape != null) {
+                frontierHighlighted.restoreInteractiveEditShape(editingOriginalShape);
+            }
+            frontierHighlighted.endInteractiveEdit();
+        }
+    }
+
+    private void unsubscribeEvents() {
+        frontierEvents.unsubscribe(this);
+        collectionEvents.unsubscribe(this);
+        settingsProfileEvents.unsubscribe(this);
         ClientGlobalEvents.unsubscribeAllEvents(this);
     }
 
@@ -268,6 +292,7 @@ public class FullscreenMap {
                         editingBaseSyncHash);
             }
             shapeDirty = false;
+            editingOriginalShape = null;
         }
 
         if (buttonEdit != null) {
@@ -597,6 +622,10 @@ public class FullscreenMap {
         editing = true;
         shapeDirty = false;
         editingBaseSyncHash = frontierHighlighted.computeSyncHash();
+        FrontierChange original = new FrontierChange();
+        original.setShape(frontierHighlighted.getVertices(), frontierHighlighted.getChunks(), frontierHighlighted.getPoints(),
+                frontierHighlighted.getShape());
+        editingOriginalShape = original.getShape();
         relocating = false;
         editableDrag = null;
         drawingChunk = ChunkDrawing.Nothing;

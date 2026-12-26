@@ -1,6 +1,7 @@
 package games.alejandrocoria.mapfrontiers.client.network;
 
 import games.alejandrocoria.mapfrontiers.MapFrontiers;
+import games.alejandrocoria.mapfrontiers.client.MapFrontiersClient;
 import games.alejandrocoria.mapfrontiers.platform.Services;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -17,6 +18,10 @@ public final class ClientPacketDelivery {
     }
 
     public static void submit(Runnable action) {
+        if (!MapFrontiersClient.hasActiveTerritorySession()) {
+            return;
+        }
+
         if (!DEBUG_ENABLED) {
             action.run();
             return;

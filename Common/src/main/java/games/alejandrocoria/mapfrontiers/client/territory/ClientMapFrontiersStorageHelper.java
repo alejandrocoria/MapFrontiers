@@ -10,23 +10,29 @@ import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 public final class ClientMapFrontiersStorageHelper {
     private static final String MOD_DIR_NAME = "mapfrontiers";
-    private static final String LEGACY_MOD_DIR_NAME = "mapfrontier";
+    static final String LEGACY_MOD_DIR_NAME = "mapfrontier";
     private static final String CONFLICTS_DIR_NAME = "mapfrontiers_conflicts";
 
-    public static File resolveJourneyMapModDir(Minecraft client) {
+    public static @Nullable File resolveJourneyMapModDir(Minecraft client) {
         File jmWorldDir = Services.JOURNEYMAP.getJMWorldDir(client);
+        if (jmWorldDir == null) {
+            return null;
+        }
+        return resolveJourneyMapModDir(jmWorldDir);
+    }
+
+    static @Nullable File resolveJourneyMapModDir(File jmWorldDir) {
         File modDir = new File(jmWorldDir, MOD_DIR_NAME);
         File legacyModDir = new File(jmWorldDir, LEGACY_MOD_DIR_NAME);
 
         normalizeJourneyMapModDir(modDir, legacyModDir, jmWorldDir);
 
-        //noinspection ResultOfMethodCallIgnored
-        modDir.mkdirs();
-        return modDir;
+        return ensureDirectory(modDir);
     }
 
     public static @Nullable File resolveSingleplayerModDir(Minecraft client) {
@@ -40,18 +46,15 @@ public final class ClientMapFrontiersStorageHelper {
         }
 
         File modDir = new File(NbtFileHelper.resolveServerRootDir(server), MOD_DIR_NAME);
-        //noinspection ResultOfMethodCallIgnored
-        modDir.mkdirs();
-        return modDir;
+        return ensureDirectory(modDir);
     }
 
-    public static File resolvePreferredModDir(Minecraft client) {
-        File singleplayerModDir = resolveSingleplayerModDir(client);
-        if (singleplayerModDir != null) {
-            return singleplayerModDir;
-        }
+    static Path journeyMapModDir(Path jmWorldDir) {
+        return jmWorldDir.resolve(MOD_DIR_NAME);
+    }
 
-        return resolveJourneyMapModDir(client);
+    private static @Nullable File ensureDirectory(File directory) {
+        return directory.isDirectory() || directory.mkdirs() ? directory : null;
     }
 
     private static void normalizeJourneyMapModDir(File modDir, File legacyModDir, File jmWorldDir) {

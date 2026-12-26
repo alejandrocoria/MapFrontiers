@@ -1,6 +1,7 @@
 package games.alejandrocoria.mapfrontiers.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import games.alejandrocoria.mapfrontiers.MapFrontiers;
 import games.alejandrocoria.mapfrontiers.MapFrontiersFabric;
 import games.alejandrocoria.mapfrontiers.client.event.ClientGlobalEvents;
 import games.alejandrocoria.mapfrontiers.client.network.ClientPacketDelivery;
@@ -15,6 +16,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -29,9 +31,12 @@ public class MapFrontiersClientFabric extends MapFrontiersClient implements Clie
 
         ClientTickEvents.START_CLIENT_TICK.register(ClientGlobalEvents::postClientTickEvent);
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientGlobalEvents.postPlayerTickEvent(client, client.player));
-        HudRenderCallback.EVENT.register(ClientGlobalEvents::postHudRenderEvent);
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> runOnClientThread(client, ClientGlobalEvents::postClientConnectedEvent));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> runOnClientThread(client, ClientGlobalEvents::postClientDisconnectedEvent));
+        HudRenderCallback.EVENT.register(ResourceLocation.fromNamespaceAndPath(MapFrontiers.MODID, "hud"), ClientGlobalEvents::postHudRenderEvent);
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> runOnClientThread(client, () -> {
+            if (client.getConnection() == handler) {
+                ClientGlobalEvents.postClientConnectedEvent(handler.getConnection());
+            }
+        }));
         ScreenEvents.BEFORE_INIT.register((client, theScreen, scaledWidth, scaledHeight) -> {
             ScreenMouseEvents.beforeMouseRelease(theScreen).register((screen, mouseX, mouseY, button) ->
                     ClientGlobalEvents.postMouseReleaseEvent(button));

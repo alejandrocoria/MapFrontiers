@@ -68,6 +68,8 @@ import java.util.UUID;
 
 @ParametersAreNonnullByDefault
 public class TerritoryListPage extends PageScreen {
+    private boolean seenInitialTerritoryData;
+    private boolean seenLocalUiState;
     private static final Component TITLE_LABEL = Component.translatable("mapfrontiers.title_mapfrontiers");
     private static final Component RESET_FILTERS_LABEL = Component.translatable("mapfrontiers.reset_filters");
     private static final Component FILTER_SHAPE_LABEL = Component.translatable("mapfrontiers.filter_shape");
@@ -362,6 +364,9 @@ public class TerritoryListPage extends PageScreen {
 
         if (element instanceof CollectionListElement collectionElement) {
             if (collectionElement.consumeCollapseToggleRequested()) {
+                if (!MapFrontiersClient.checkLocalPreferencesReady()) {
+                    return;
+                }
                 CollectionUiStateStore collapseState = getCollectionUiStateStore();
                 collapseState.setCollapsed(rowElement.getRowId(), !collapseState.isCollapsed(rowElement.getRowId()));
                 rebuildTerritories();
@@ -584,13 +589,18 @@ public class TerritoryListPage extends PageScreen {
             return;
         }
 
+        TerritoryLifetime lifetime = scope == CollectionScope.PERSONAL_SESSION
+                ? TerritoryLifetime.SESSION_ONLY
+                : TerritoryLifetime.PERSISTENT;
+        if (!MapFrontiersClient.getOperationService().checkTerritoryCreation(lifetime)) {
+            return;
+        }
+
         PlayerId owner = new PlayerId(minecraft.player.getUUID());
         CollectionData collection = ClientConfig.createConfiguredCollectionDefaults(owner);
         collection.setId(UUID.randomUUID());
         collection.setPersonal(scope != CollectionScope.GLOBAL_PERSISTENT);
-        collection.setLifetime(scope == CollectionScope.PERSONAL_SESSION
-                ? TerritoryLifetime.SESSION_ONLY
-                : TerritoryLifetime.PERSISTENT);
+        collection.setLifetime(lifetime);
 
         MapFrontiersClient.getOperationService().createCollection(collection);
         new CollectionInfoPage(collection).display();
@@ -636,10 +646,24 @@ public class TerritoryListPage extends PageScreen {
         }
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+        if (territories == null || !MapFrontiersClient.hasActiveTerritorySession()) {
+            return;
+        }
+        if (seenInitialTerritoryData != MapFrontiersClient.canPruneCollectionUiState()
+                || seenLocalUiState != getCollectionUiStateStore().isLoaded()) {
+            rebuildTerritories();
+        }
+    }
+
     private void rebuildTerritories() {
         int previousScrollOffset = territories.getScrollOffset();
         ScrollBox.FocusSnapshot focusSnapshot = territories.captureFocusSnapshot();
         CollectionUiStateStore collapseState = getCollectionUiStateStore();
+        seenInitialTerritoryData = MapFrontiersClient.canPruneCollectionUiState();
+        seenLocalUiState = collapseState.isLoaded();
         List<ScrollElement> rows = new ArrayList<>();
         Set<UUID> visibleFilteredFrontiers = new HashSet<>();
 
@@ -666,7 +690,9 @@ public class TerritoryListPage extends PageScreen {
                 validRowIds.add(territoryRow.getRowId());
             }
         }
-        collapseState.prune(validRowIds);
+        if (seenInitialTerritoryData) {
+            collapseState.prune(validRowIds);
+        }
 
         territories.removeAll();
         for (ScrollElement row : rows) {

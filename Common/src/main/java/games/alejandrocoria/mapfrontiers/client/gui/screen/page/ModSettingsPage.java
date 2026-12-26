@@ -33,6 +33,7 @@ import games.alejandrocoria.mapfrontiers.client.gui.screen.dialog.NewCollectionD
 import games.alejandrocoria.mapfrontiers.client.gui.screen.dialog.NewFrontierDefaultsDialog;
 import games.alejandrocoria.mapfrontiers.client.gui.util.DefaultValueBinding;
 import games.alejandrocoria.mapfrontiers.client.gui.util.PlayerInputResolver;
+import games.alejandrocoria.mapfrontiers.client.settings.ClientSettingsProfileEvents;
 import games.alejandrocoria.mapfrontiers.client.settings.PendingOptimisticSettingsUpdates;
 import games.alejandrocoria.mapfrontiers.client.util.ScreenHelper;
 import games.alejandrocoria.mapfrontiers.common.config.BooleanConfigEntry;
@@ -177,15 +178,16 @@ public class ModSettingsPage extends PageScreen {
     private boolean canEditGroups;
     private Tab tabSelected;
     private int ticksSinceLastUpdate = 0;
-    private final boolean subscribeToSettingsProfileEvents;
+    private final ClientSettingsProfileEvents settingsProfileEvents;
 
     public ModSettingsPage(boolean showKeyHint) {
         super(TITLE_LABEL);
         this.showKeyHint = showKeyHint;
-        subscribeToSettingsProfileEvents = MapFrontiersClient.isJourneyMapPluginAvailable();
+        settingsProfileEvents = MapFrontiersClient.hasActiveTerritorySession()
+                ? MapFrontiersClient.getSettingsProfileEvents() : null;
 
-        if (subscribeToSettingsProfileEvents) {
-            MapFrontiersClient.getSettingsProfileEvents().subscribeUpdated(this, profile -> {
+        if (settingsProfileEvents != null) {
+            settingsProfileEvents.subscribeUpdated(this, profile -> {
                 if ((profile.updateSettings == SettingsProfile.State.Enabled) == canEditGroups) {
                     return;
                 }
@@ -1080,8 +1082,8 @@ public class ModSettingsPage extends PageScreen {
         pendingOptimisticSettingsUpdates.clear();
         ClientGlobalEvents.postUpdatedConfigEvent();
         MapFrontiersClient.setLastSettingsTab(tabSelected);
-        if (subscribeToSettingsProfileEvents) {
-            MapFrontiersClient.getSettingsProfileEvents().unsubscribe(this);
+        if (settingsProfileEvents != null) {
+            settingsProfileEvents.unsubscribe(this);
         }
         ClientGlobalEvents.unsubscribeAllEvents(this);
         super.onClose();

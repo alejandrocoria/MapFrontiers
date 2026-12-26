@@ -733,6 +733,10 @@ public class CollectionInfoPage extends PageScreen {
     }
 
     private void onVisibilityOverrideButtonPressed() {
+        if (!MapFrontiersClient.checkLocalPreferencesReady()) {
+            return;
+        }
+
         Pair<CollectionVisibilityData, CollectionVisibilityMask> override =
                 MapFrontiersClient.getCollectionLocalOverrides().getVisibility(collectionId);
         CollectionVisibilityData baseVisibilityData = CollectionLocalOverrides.resolveVisibility(collection.getVisibilityData(), override);

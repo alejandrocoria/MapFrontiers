@@ -1284,7 +1284,7 @@ public class FrontierData {
         ++sharingRevision;
     }
 
-    private void applyShapeData(FrontierShape frontierShape, List<BlockPos> vertices, Set<ChunkPos> chunks, List<BlockPos> points) {
+    protected final void applyShapeData(FrontierShape frontierShape, List<BlockPos> vertices, Set<ChunkPos> chunks, List<BlockPos> points) {
         this.frontierShape = frontierShape;
 
         clearVertices();
