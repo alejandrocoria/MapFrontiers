@@ -71,16 +71,20 @@ public class SettingsProfile {
     }
 
     public static AvailableActions getAvailableActions(@Nullable SettingsProfile profile, @Nullable FrontierData frontier, PlayerId playerUser) {
+        return getAvailableActions(profile, frontier, playerUser, MapFrontiersClient.isModOnServer());
+    }
+
+    public static AvailableActions getAvailableActions(@Nullable SettingsProfile profile, @Nullable FrontierData frontier, PlayerId playerUser, boolean modOnServer) {
         AvailableActions actions = new AvailableActions();
 
         if (profile == null) {
             // While connected to a server with MapFrontiers but profile not received yet,
             // keep actions disabled until permissions are known.
-            if (MapFrontiersClient.isModOnServer()) {
+            if (modOnServer) {
                 return actions;
             }
 
-            if (frontier != null) {
+            if (frontier != null && frontier.getPersonal() && frontier.getOwner().equals(playerUser)) {
                 actions.canDelete = true;
                 actions.canUpdate = true;
             }
@@ -92,7 +96,7 @@ public class SettingsProfile {
             if (frontier.getPersonal()) {
                 actions.canDelete = true;
                 actions.canUpdate = frontier.checkUserAccess(playerUser, FrontierUserAccess.Action.UpdateFrontier);
-                actions.canShare = MapFrontiersClient.isModOnServer() && profile.personalFrontier == State.Enabled;
+                actions.canShare = modOnServer && profile.personalFrontier == State.Enabled;
             } else {
                 boolean isOwner = frontier.getOwner().equals(playerUser);
                 actions.canDelete = profile.deleteFrontier == State.Enabled || (isOwner && profile.deleteFrontier == State.Owner);

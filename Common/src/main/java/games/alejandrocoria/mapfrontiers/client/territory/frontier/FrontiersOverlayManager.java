@@ -40,11 +40,11 @@ public class FrontiersOverlayManager {
     private final IClientAPI jmAPI;
     private final HashMap<ResourceKey<Level>, ArrayList<FrontierOverlay>> dimensionsFrontiers;
     private final HashMap<UUID, FrontierOverlay> frontiersById;
-    private final HashMap<UUID, FrontierOverlay> frontiersByCopiedFromId;
+    private final HashMap<CopiedFromKey, FrontierOverlay> frontiersByCopiedFromId;
     private final HashMap<UUID, HashSet<FrontierOverlay>> frontiersByCollectionId;
     private final HashMap<ResourceKey<Level>, HashMap<Long, HashSet<FrontierOverlay>>> frontiersByRegionBucket;
     private final HashMap<ResourceKey<Level>, LinkedHashSet<FrontierOverlay>> oversizedFrontiersByDimension;
-    private final HashMap<UUID, UUID> frontierCopiedFromIdsById;
+    private final HashMap<UUID, CopiedFromKey> frontierCopiedFromKeysById;
     private final HashMap<UUID, UUID> frontierCollectionIdsById;
     private final HashMap<UUID, Set<Long>> frontierRegionBucketsById;
     private final HashMap<UUID, ResourceKey<Level>> oversizedFrontierDimensionsById;
@@ -61,7 +61,7 @@ public class FrontiersOverlayManager {
         frontiersByCollectionId = new HashMap<>();
         frontiersByRegionBucket = new HashMap<>();
         oversizedFrontiersByDimension = new HashMap<>();
-        frontierCopiedFromIdsById = new HashMap<>();
+        frontierCopiedFromKeysById = new HashMap<>();
         frontierCollectionIdsById = new HashMap<>();
         frontierRegionBucketsById = new HashMap<>();
         oversizedFrontierDimensionsById = new HashMap<>();
@@ -192,7 +192,7 @@ public class FrontiersOverlayManager {
             frontiersByCollectionId.clear();
             frontiersByRegionBucket.clear();
             oversizedFrontiersByDimension.clear();
-            frontierCopiedFromIdsById.clear();
+            frontierCopiedFromKeysById.clear();
             frontierCollectionIdsById.clear();
             frontierRegionBucketsById.clear();
             oversizedFrontierDimensionsById.clear();
@@ -261,8 +261,8 @@ public class FrontiersOverlayManager {
     }
 
     @Nullable
-    public FrontierOverlay getFrontierCopiedFrom(UUID copiedFromId) {
-        return frontiersByCopiedFromId.get(copiedFromId);
+    public FrontierOverlay getFrontierCopiedFrom(UUID copiedFromId, PlayerId owner) {
+        return frontiersByCopiedFromId.get(new CopiedFromKey(copiedFromId, owner));
     }
 
     @Nullable
@@ -394,9 +394,9 @@ public class FrontiersOverlayManager {
         UUID frontierId = frontier.getId();
 
         if (frontier.wasCopied()) {
-            UUID copiedFromId = frontier.getCopiedFromId();
-            frontiersByCopiedFromId.put(copiedFromId, frontier);
-            frontierCopiedFromIdsById.put(frontierId, copiedFromId);
+            CopiedFromKey copiedFromKey = new CopiedFromKey(frontier.getCopiedFromId(), frontier.getOwner());
+            frontiersByCopiedFromId.put(copiedFromKey, frontier);
+            frontierCopiedFromKeysById.put(frontierId, copiedFromKey);
         }
 
         UUID collectionId = frontier.getCollectionId();
@@ -429,9 +429,9 @@ public class FrontiersOverlayManager {
     private void unregisterFrontierDerivedIndexes(FrontierOverlay frontier) {
         UUID frontierId = frontier.getId();
 
-        UUID copiedFromId = frontierCopiedFromIdsById.remove(frontierId);
-        if (copiedFromId != null) {
-            frontiersByCopiedFromId.remove(copiedFromId, frontier);
+        CopiedFromKey copiedFromKey = frontierCopiedFromKeysById.remove(frontierId);
+        if (copiedFromKey != null) {
+            frontiersByCopiedFromId.remove(copiedFromKey, frontier);
         }
 
         UUID collectionId = frontierCollectionIdsById.remove(frontierId);
@@ -519,6 +519,9 @@ public class FrontiersOverlayManager {
 
     private static long getRegionBucketKey(int x, int z) {
         return ((long) x & 0xFFFFFFFFL) | (((long) z & 0xFFFFFFFFL) << 32);
+    }
+
+    private record CopiedFromKey(UUID copiedFromId, PlayerId owner) {
     }
 
     private record RegionBucketCoverage(int minRegionX,
