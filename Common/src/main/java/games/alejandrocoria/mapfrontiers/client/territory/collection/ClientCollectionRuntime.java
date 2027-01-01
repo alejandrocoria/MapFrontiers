@@ -127,9 +127,10 @@ public class ClientCollectionRuntime {
                 || personalSessionCollectionsById.containsKey(collectionId);
     }
 
-    public @Nullable CollectionData getPersonalCollectionCopiedFrom(UUID copiedFromId) {
+    public @Nullable CollectionData getPersonalCollectionCopiedFrom(UUID copiedFromId, PlayerId owner) {
         for (CollectionData collection : personalPersistentCollectionsById.values()) {
-            if (collection.wasCopied() && collection.getCopiedFromId().equals(copiedFromId)) {
+            if (collection.wasCopied() && collection.getOwner().equals(owner)
+                    && collection.getCopiedFromId().equals(copiedFromId)) {
                 return collection;
             }
         }

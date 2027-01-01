@@ -717,12 +717,11 @@ public class ClientTerritoryOperationService {
     public FrontierOverlay acceptCopiedFrontier(FrontierData receivedFrontier,
                                                 @Nullable CollectionData receivedCollection,
                                                 @Nullable FrontierOverlay currentFrontier) {
-        if (currentFrontier != null) {
+        if (currentFrontier != null && mc.player != null
+                && currentFrontier.getOwner().equals(new PlayerId(mc.player.getUUID()))) {
             currentFrontier.removeCopiedFromInfo();
             personalManager.refreshFrontierDerivedIndexes(currentFrontier);
-            if (mc.player != null) {
-                frontierEvents.postUpdated(currentFrontier, mc.player.getId());
-            }
+            frontierEvents.postUpdated(currentFrontier, mc.player.getId());
         }
 
         FrontierOverlay frontierOverlay = personalManager.addFrontier(resolveCopiedFrontier(receivedFrontier, receivedCollection));
@@ -739,13 +738,16 @@ public class ClientTerritoryOperationService {
     public FrontierOverlay acceptCopiedFrontierAndReplace(FrontierData receivedFrontier,
                                                           @Nullable CollectionData receivedCollection,
                                                           FrontierOverlay currentFrontier) {
-        UUID previousCollectionId = currentFrontier.getCollectionId();
-        FrontierOverlay deletedFrontier = personalManager.deleteFrontier(currentFrontier.getDimension(), currentFrontier.getId());
-        if (deletedFrontier != null) {
-            collectionRuntime.onFrontierRemoved(deletedFrontier);
-            notifyCollectionOverlayFrontierMembershipDirty(deletedFrontier);
+        UUID previousCollectionId = null;
+        if (mc.player != null && currentFrontier.getOwner().equals(new PlayerId(mc.player.getUUID()))) {
+            previousCollectionId = currentFrontier.getCollectionId();
+            FrontierOverlay deletedFrontier = personalManager.deleteFrontier(currentFrontier.getDimension(), currentFrontier.getId());
+            if (deletedFrontier != null) {
+                collectionRuntime.onFrontierRemoved(deletedFrontier);
+                notifyCollectionOverlayFrontierMembershipDirty(deletedFrontier);
+            }
+            frontierEvents.postDeleted(currentFrontier.getId());
         }
-        frontierEvents.postDeleted(currentFrontier.getId());
 
         FrontierOverlay frontierOverlay = personalManager.addFrontier(resolveCopiedFrontier(receivedFrontier, receivedCollection));
         collectionRuntime.onFrontierAdded(frontierOverlay);
@@ -1351,7 +1353,8 @@ public class ClientTerritoryOperationService {
             return null;
         }
 
-        CollectionData existing = collectionRuntime.getPersonalCollectionCopiedFrom(receivedCollection.getCopiedFromId());
+        CollectionData existing = collectionRuntime.getPersonalCollectionCopiedFrom(
+                receivedCollection.getCopiedFromId(), new PlayerId(mc.player.getUUID()));
         if (existing == null) {
             collectionRuntime.onCollectionUpserted(receivedCollection);
             return receivedCollection;

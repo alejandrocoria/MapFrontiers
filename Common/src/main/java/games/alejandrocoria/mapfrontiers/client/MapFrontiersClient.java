@@ -607,7 +607,11 @@ public class MapFrontiersClient {
 
     public static @Nullable FrontierOverlay getCopiedPersonalFrontier(UUID copiedFromId) {
         FrontiersOverlayManager manager = getFrontiersOverlayManagerOrNull(true);
-        return manager == null ? null : manager.getFrontierCopiedFrom(copiedFromId);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (manager == null || minecraft.player == null) {
+            return null;
+        }
+        return manager.getFrontierCopiedFrom(copiedFromId, new PlayerId(minecraft.player.getUUID()));
     }
 
     public static List<FrontierOverlay> getFrontiersInPosition(ResourceKey<Level> dimension, BlockPos pos, double maxDistanceToOpen,
